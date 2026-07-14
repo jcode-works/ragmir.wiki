@@ -43,6 +43,8 @@ pnpm exec rgr --project-root apps/web search "Which client owns authentication s
 
 Generated MCP helpers pin the project root. When several Ragmir servers are visible, verify `knowledgeBaseId` with `ragmir_status` before retrieval. Ragmir returns the cited root and package passages; the agent builds the architecture and ownership map instead of guessing from source-code names.
 
+The expected flow is `developer question -> Ragmir searches root and package docs -> coding agent returns a cited onboarding map`.
+
 ## Build a feature from a synced Drive folder
 
 Point Ragmir at a folder already synchronized to the workstation by the user's Drive client.
@@ -55,6 +57,8 @@ pnpm exec rgr research "Which requirements constrain the billing export?" --comp
 ```
 
 The folder may contain PDF roadmaps, XLSX story lists, and DOCX architecture notes. Preview before ingestion, exclude unrelated folders, and verify the cited source date before implementing a feature. Ragmir indexes the local synchronized copy and does not authenticate to Drive.
+
+The expected flow is `feature request -> Ragmir compares matching requirements across local files -> coding agent orders dependencies and acceptance criteria -> code and tests remain traceable to the sources`.
 
 ## Draft a cited YouTube script
 
@@ -70,6 +74,8 @@ node scripts/draft-episode.mjs .ragmir/reports/episode-research.json
 
 The script should preserve citations in the draft and require human review before publication. Ragmir supplies evidence; it does not publish content or guarantee that a generated script is accurate.
 
+The expected flow is `episode topic -> Ragmir retrieves cited facts and voice rules -> the chosen AI drafts from that evidence -> human approval`.
+
 ## Maintain a document-driven visa project
 
 Use a local script to compare a private corpus with the current project checklist.
@@ -83,6 +89,8 @@ node scripts/update-project-plan.mjs .ragmir/reports/visa-evidence.json
 ```
 
 The script should produce a dated checklist with citations, missing-evidence warnings, and an explicit review state. Source material can be incomplete or outdated. Verify requirements with the relevant authority or a qualified professional before acting; Ragmir does not provide legal advice.
+
+The expected flow is `local forms and guidance -> Ragmir retrieves requirements, deadlines, and evidence gaps -> local script updates a dated checklist -> human verification`.
 
 ## Validate any workflow
 

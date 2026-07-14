@@ -1,6 +1,6 @@
 # Ragmir
 
-Ragmir is an open-source local RAG for coding agents and scripts on Node.js. It indexes the project files you choose, stores the index inside the project, and returns cited passages through a CLI, TypeScript API, or local MCP server.
+Ragmir is open-source local RAG for your coding agents. It indexes the project files you choose, stores the index inside the project, and returns cited passages to agents and local scripts through a CLI, TypeScript API, or local MCP server.
 
 Ragmir Core is model-agnostic and does not call a model or generate answers. Use the coding agent or script you already have, or pair retrieval with a local consumer when no passage may leave the workstation.
 
