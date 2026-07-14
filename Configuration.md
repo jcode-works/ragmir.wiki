@@ -22,6 +22,7 @@ Ragmir reads `.ragmir/config.json` from the current directory or an ancestor. St
 | `topK` | `8` | Change the default passage count |
 | `mcpMaxOutputBytes` | `32768` | Bound each MCP retrieval result |
 | `chunkSize` / `chunkOverlap` | `1200` / `200` | Tune chunking, then rebuild |
+| `maxFileBytes` | `50000000` | Raise only when the corpus justifies it |
 | `includeExtensions` | `[]` | Add safe custom text extensions |
 
 Changing an embedding provider, model, or chunking field requires `rgr ingest --rebuild`.
@@ -46,4 +47,3 @@ OCR is optional and page-aware. Custom extractor commands must be JSON argument 
 Use `RAGMIR_*` environment variables for local experiments, then run `rgr status --json` to inspect the effective configuration.
 
 Canonical source: [docs/configuration.md](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/configuration.md).
-

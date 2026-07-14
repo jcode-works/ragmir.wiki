@@ -29,6 +29,11 @@ Project scope is the default. `--mode copy` is a fallback for filesystems that c
 
 Read `ragmir://context` first when the client supports resources. It identifies the active knowledge base, readiness, freshness, source coverage, and available operations.
 
+| Resource | Use |
+| --- | --- |
+| `ragmir://context` | Active base identity, readiness, freshness, coverage, and capabilities |
+| `ragmir://sources` | Source coverage, skipped-file counts, and index drift, with complete totals |
+
 Use compact retrieval first, then expand one returned citation only when more context is required:
 
 1. `ragmir_status` verifies the active base.
@@ -36,6 +41,8 @@ Use compact retrieval first, then expand one returned citation only when more co
 3. `ragmir_search`, `ragmir_ask`, or `ragmir_research` returns bounded cited evidence.
 4. `ragmir_expand` opens one exact indexed chunk with a small neighbor window.
 5. `ragmir_audit` and `ragmir_security_audit` verify coverage and privacy posture.
+
+The server also exposes `ragmir_evaluate` for local golden-query checks and `ragmir_usage_report` for metadata-only retrieval usage. Search, ask, research, and expansion accept an optional `maxBytes` below the configured `mcpMaxOutputBytes` ceiling.
 
 `ragmir_ask` returns cited evidence, not a model-generated answer. A hosted consumer receives the passages it requests, so use a local consumer when that handoff is not acceptable.
 
@@ -48,5 +55,6 @@ rgr --project-root apps/web search "checkout contract"
 
 Ragmir selects the nearest `.ragmir/config.json`. Root and nested bases keep separate storage. Generated MCP helpers pin `RAGMIR_PROJECT_ROOT`, and nested bases use deterministic server names so an agent does not silently query the wrong index.
 
-Canonical source: [docs/agent-integration.md](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/agent-integration.md).
+If a client can see more than one Ragmir server, call `ragmir_status` and verify `knowledgeBaseId` before retrieval.
 
+Canonical source: [docs/agent-integration.md](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/agent-integration.md).

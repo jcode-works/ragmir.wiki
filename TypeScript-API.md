@@ -1,46 +1,77 @@
 # TypeScript API
 
-```ts
-import { ingest, search } from "@jcode.labs/ragmir"
+Ragmir publishes three ESM packages for Node.js 20 or later:
 
-await ingest({ cwd: process.cwd() })
-const results = await search("Which decision changed the rollout?", {
-  topK: 5,
-  explain: true,
+| Package | Use it for |
+| --- | --- |
+| `@jcode.labs/ragmir` | Index and retrieve cited project evidence |
+| `@jcode.labs/ragmir-chat` | Generate a cited answer from supplied passages with a local GGUF model |
+| `@jcode.labs/ragmir-tts` | Render reviewed text as local WAV or explicit online MP3 audio |
+
+Use the CLI or MCP server when an agent only needs evidence. Use these APIs when a Node.js process owns the workflow. All project paths resolve from `cwd` or the current working directory.
+
+## Core retrieval
+
+```ts
+import { ingest, search, type SearchOptions } from "@jcode.labs/ragmir"
+
+const cwd = process.cwd()
+await ingest({ cwd })
+
+const options: SearchOptions = { cwd, topK: 5, explain: true }
+const results = await search("Which decision changed the rollout?", options)
+```
+
+Results include `relativePath`, `citation`, `chunkIndex`, exact text, line ranges, page ranges when available, structural context, and optional score explanations.
+
+### Main Core operations
+
+| Area | Exports |
+| --- | --- |
+| Project and sources | `initProject`, `setupProject`, `loadConfig`, `knowledgeBaseIdentity`, `discoverKnowledgeBases`, `getKnowledgeBaseContext`, `getKnowledgeBaseSourceCatalog`, `listSourceEntries`, `addSourceEntries` |
+| Index and retrieve | `ingest`, `audit`, `previewChunks`, `search`, `ask`, `research`, `expandCitation`, `compactSearchResults`, `compactResearchReport`, `evaluateGoldenQueries` |
+| Operations | `doctor`, `securityAudit`, `ingestionLimits`, `accessLogUsageReport`, `destroyIndex`, `redactText`, `routePrompt` |
+| Optional local capabilities | `enableSemanticEmbeddings`, `pullEmbeddingModel`, `clearTransformersCache`, `inspectPdfOcr`, `configurePdfOcr`, `extractPdfPage` |
+| Integrations | `serveMcp`, `installAgentSkills`, `installSkill`, `inspectAgentIntegration`, `parseAgentTargets`, `rgrCommand` |
+
+Core exports named option and result types for every public signature, including `IngestOptions`, `SearchOptions`, `EnableSemanticEmbeddingsResult`, `PullEmbeddingModelResult`, and `RedactionCount`.
+
+## Local Chat
+
+```ts
+import { generateChatAnswer, type ChatSource } from "@jcode.labs/ragmir-chat"
+
+const sources: ChatSource[] = [
+  {
+    relativePath: "docs/rollout.md",
+    chunkIndex: 0,
+    text: "The rollout moved from Friday to Monday after the review.",
+  },
+]
+
+const result = await generateChatAnswer({
+  question: "What changed?",
+  profile: "lite",
+  sources,
 })
 ```
 
-All paths resolve from `cwd` or the current working directory. Results include `relativePath`, `citation`, `chunkIndex`, text, line ranges, and page ranges when available.
+Use `setupChatModel` once, then `generateChatAnswer` for normal generation. `doctor` and `modelCacheExists` verify local readiness. Advanced exports cover custom runtimes, the line-delimited JSON server, model verification, prompt construction, and citation validation. Normal generation never enables remote model resolution.
 
-## Project and sources
+## TTS
 
-| Export | Use |
-| --- | --- |
-| `setupProject` | Initialize sources, helpers, and optional semantic retrieval |
-| `loadConfig` | Resolve and validate effective configuration |
-| `discoverKnowledgeBases` | List root and nested bases and mark the active one |
-| `getKnowledgeBaseContext` | Return bounded identity, readiness, freshness, and capabilities |
-| `addSourceEntries` | Add source paths or exclusions |
+```ts
+import { renderSpeech } from "@jcode.labs/ragmir-tts"
 
-## Retrieve and evaluate
+const result = await renderSpeech({
+  textFile: ".ragmir/reports/release-brief.md",
+  outputPath: ".ragmir/audio/release-brief.wav",
+  engine: "transformers",
+  language: "en",
+  allowRemoteModels: false,
+})
+```
 
-| Export | Use |
-| --- | --- |
-| `ingest` | Parse, redact, chunk, embed, and store files |
-| `previewChunks` | Inspect redacted chunks without writing an index |
-| `search` | Return ranked cited passages |
-| `ask` | Return cited context without calling an LLM |
-| `research` | Run audit-backed multi-query retrieval |
-| `expandCitation` | Expand one indexed chunk with bounded neighbors |
-| `evaluateGoldenQueries` | Score retrieval against local expected evidence |
+`renderSpeech` renders caller-supplied text. It does not retrieve evidence or create a summary. `doctor`, `isTtsLanguage`, `mmsModelForLanguage`, `edgeVoiceForLanguage`, and `modelCacheExists` support runtime inspection and custom integrations.
 
-`SearchOptions` supports `topK`, `contextRadius`, path filters, structural context filters, and explanations. Citation expansion is clamped to a three-chunk neighbor radius.
-
-## Operations and integrations
-
-Core also exports `doctor`, `securityAudit`, `routePrompt`, `serveMcp`, agent-skill installation helpers, semantic model setup, and local OCR configuration. MCP retrieval tools accept a `maxBytes` request below the configured `mcpMaxOutputBytes` ceiling.
-
-New command integrations should use `rgrCommand`. `kbCommand` and `ragmirCommand` remain compatibility helpers.
-
-Canonical source: [docs/api-reference.md](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/api-reference.md).
-
+The complete list of runtime exports, constants, option types, and result types is versioned in the [canonical API reference](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/api-reference.md).

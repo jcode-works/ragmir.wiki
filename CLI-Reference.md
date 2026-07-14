@@ -16,6 +16,7 @@ Run `rgr` in the repository that owns the knowledge base. `rgr --help` and `rgr 
 | `research <query>` | Run audit-backed multi-query retrieval |
 | `audit [--unsupported]` | Compare files with the index and report skipped content |
 | `bases` | List root and nested monorepo knowledge bases |
+| `status` | Show the effective configuration and indexed chunk count |
 | `security-audit [--strict]` | Check privacy and local-state posture |
 
 ## Sources and retrieval
@@ -51,5 +52,17 @@ rgr destroy-index --yes
 
 Add `--json` to machine-readable commands. Do not parse human-readable output in automation.
 
-Canonical source: [docs/cli-reference.md](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/cli-reference.md).
+## Agents and maintenance
 
+| Command | Purpose |
+| --- | --- |
+| `install-agent` | Install native project or user-scoped agent helpers |
+| `install-skill` | Refresh the canonical Ragmir skill kit |
+| `route-prompt` | Classify whether a prompt should use retrieval without storing it |
+| `limits` | Inspect active parser and ingestion limits |
+| `usage-report` | Summarize metadata-only local access logs |
+| `destroy-index --yes` | Remove generated index data explicitly |
+
+Use `install-agent --force` only after reviewing a conflicting same-name skill. Project scope and symlink mode are the safe defaults.
+
+Canonical source: [docs/cli-reference.md](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/cli-reference.md).

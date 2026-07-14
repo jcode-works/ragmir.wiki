@@ -1,6 +1,7 @@
 **Ragmir**
 
 - [[Home]]
+- [[Getting Started]]
 - [[Agent Integration]]
 - [[CLI Reference]]
 - [[TypeScript API]]
@@ -16,4 +17,3 @@
 - [npm](https://www.npmjs.com/package/@jcode.labs/ragmir)
 - [Repository](https://github.com/jcode-works/jcode-ragmir)
 - [Releases](https://github.com/jcode-works/jcode-ragmir/releases)
-

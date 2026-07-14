@@ -45,6 +45,7 @@ The default `local-hash` retrieval path needs no account, hosted document store,
 
 ## Guides
 
+- [[Getting Started]]
 - [[Agent Integration]]
 - [[CLI Reference]]
 - [[TypeScript API]]
@@ -54,5 +55,6 @@ The default `local-hash` retrieval path needs no account, hosted document store,
 - [[Offline TTS]]
 - [[Troubleshooting]]
 
-The repository documentation remains canonical. See the [README](https://github.com/jcode-works/jcode-ragmir#readme), [release history](https://github.com/jcode-works/jcode-ragmir/releases), and [runnable examples](https://github.com/jcode-works/jcode-ragmir#runnable-examples) for the current code-backed source.
+Start with [[Getting Started]] for a complete local setup and verification path. The other pages are focused references for a specific interface or operational concern.
 
+The repository documentation remains canonical. See the [README](https://github.com/jcode-works/jcode-ragmir#readme), [release history](https://github.com/jcode-works/jcode-ragmir/releases), and [runnable examples](https://github.com/jcode-works/jcode-ragmir#runnable-examples) for the current code-backed source.
