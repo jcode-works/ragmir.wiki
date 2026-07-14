@@ -46,6 +46,8 @@ The server also exposes `ragmir_evaluate` for local golden-query checks and `rag
 
 `ragmir_ask` returns cited evidence, not a model-generated answer. A hosted consumer receives the passages it requests, so use a local consumer when that handoff is not acceptable.
 
+Embedding applications can use `createMcpServer(cwd)` to construct a server around a caller-owned transport, or `connectMcpServer(transport, cwd)` to connect it and receive a closeable handle. `serveMcp(cwd)` remains the simplest local stdio entry point. MCP cancellation propagates into retrieval operations. Ragmir does not open an HTTP port, so a network-facing host owns its authentication and authorization boundary.
+
 ## Monorepos
 
 ```bash

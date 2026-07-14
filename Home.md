@@ -23,7 +23,7 @@ pnpm exec rgr search "Which decision changed the rollout?"
 | Interface | Use it for |
 | --- | --- |
 | `rgr` CLI | Setup, ingest, cited search, audit, and maintenance |
-| TypeScript API | Embed typed retrieval in a Node.js application |
+| TypeScript API | Reuse typed retrieval in a script or stateful Node.js worker |
 | Local MCP server | Give coding agents bounded project evidence |
 | Ragmir Chat | Generate cited answers with an optional local GGUF model |
 | Ragmir TTS | Render local WAV audio or explicit online MP3 |
@@ -42,6 +42,8 @@ flowchart LR
 ```
 
 The default `local-hash` retrieval path needs no account, hosted document store, or model download. Semantic embeddings, OCR, Chat, and TTS models are explicit optional setup steps.
+
+Ragmir does not open an HTTP port. Use the local stdio MCP server for coding agents, or embed one persistent TypeScript client per project root when a Node.js process owns the workflow. A network-facing host owns authentication, authorization, rate limits, and transport security.
 
 ## Guides
 

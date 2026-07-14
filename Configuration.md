@@ -46,4 +46,6 @@ OCR is optional and page-aware. Custom extractor commands must be JSON argument 
 
 Use `RAGMIR_*` environment variables for local experiments, then run `rgr status --json` to inspect the effective configuration.
 
+For a long-running process with multiple isolated project workflows, pass an already validated `Config` to `createRagmirClient({ config })`. This avoids one process-global environment override silently changing another client. Reuse one client per project root and close it during shutdown.
+
 Canonical source: [docs/configuration.md](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/configuration.md).

@@ -88,7 +88,7 @@ Images and legacy `.doc` files need an explicitly configured local extractor. Ra
 | Operate the index from a terminal or script | [[CLI Reference]] |
 | Adapt a complete project workflow | [[Use Cases]] |
 | Give a coding agent or script bounded cited passages | [[Agent Integration]] |
-| Embed retrieval in a Node.js application | [[TypeScript API]] |
+| Embed retrieval in a script or stateful Node.js worker | [[TypeScript API]] |
 | Tighten local privacy controls | [[Security Hardening]] |
 | Generate answers with an optional local model | [[Offline Chat]] |
 | Render a local audio brief | [[Offline TTS]] |

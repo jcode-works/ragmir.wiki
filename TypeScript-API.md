@@ -24,6 +24,38 @@ const results = await search("Which decision changed the rollout?", options)
 
 Results include `relativePath`, `citation`, `chunkIndex`, exact text, line ranges, page ranges when available, structural context, and optional score explanations.
 
+## Persistent client
+
+Use one persistent client per project root when a stateful Node.js process performs repeated retrieval:
+
+```ts
+import { createRagmirClient, isRagmirError } from "@jcode.labs/ragmir"
+
+const controller = new AbortController()
+const ragmir = await createRagmirClient({ cwd: process.cwd() })
+
+try {
+  await ragmir.ingest({ signal: controller.signal, timeoutMs: 120_000 })
+  const results = await ragmir.search("release approval", {
+    topK: 5,
+    signal: controller.signal,
+    timeoutMs: 10_000,
+  })
+  console.log(results.map(({ citation }) => citation))
+} catch (error) {
+  if (isRagmirError(error)) console.error(error.code, error.retryable)
+  else throw error
+} finally {
+  await ragmir.close()
+}
+```
+
+The client exposes `ingest`, `search`, `ask`, `research`, `expandCitation`, `status`, `sources`, and an idempotent `close`. It reuses one local LanceDB connection, serializes ingestion for the same index inside one Node.js process, and waits for active operations before closing. Use the top-level functions for one-shot scripts.
+
+`signal` and `timeoutMs` are available on ingestion, search, ask, research, and citation expansion. Client failures use `RagmirError` with stable `ABORTED`, `CLIENT_CLOSED`, `INTERNAL`, `INVALID_ARGUMENT`, or `TIMEOUT` codes. Cancellation is cooperative between operation phases.
+
+Ragmir targets a stateful Node.js process with a local filesystem. It does not provide an HTTP listener or a fixed port. A network-facing application owns authentication, authorization, rate limits, and transport security.
+
 ### Main Core operations
 
 | Area | Exports |
@@ -32,9 +64,9 @@ Results include `relativePath`, `citation`, `chunkIndex`, exact text, line range
 | Index and retrieve | `ingest`, `audit`, `previewChunks`, `search`, `ask`, `research`, `expandCitation`, `compactSearchResults`, `compactResearchReport`, `evaluateGoldenQueries` |
 | Operations | `doctor`, `securityAudit`, `ingestionLimits`, `accessLogUsageReport`, `destroyIndex`, `redactText`, `routePrompt` |
 | Optional local capabilities | `enableSemanticEmbeddings`, `pullEmbeddingModel`, `clearTransformersCache`, `inspectPdfOcr`, `configurePdfOcr`, `extractPdfPage` |
-| Integrations | `serveMcp`, `installAgentSkills`, `installSkill`, `inspectAgentIntegration`, `parseAgentTargets`, `rgrCommand` |
+| Integrations | `createMcpServer`, `connectMcpServer`, `serveMcp`, `installAgentSkills`, `installSkill`, `inspectAgentIntegration`, `parseAgentTargets`, `rgrCommand` |
 
-Core exports named option and result types for every public signature, including `IngestOptions`, `SearchOptions`, `EnableSemanticEmbeddingsResult`, `PullEmbeddingModelResult`, and `RedactionCount`.
+Core exports named option and result types for every public signature, including `RagmirClientOptions`, `OperationOptions`, `RagmirErrorCode`, `IngestOptions`, `SearchOptions`, `EnableSemanticEmbeddingsResult`, `PullEmbeddingModelResult`, and `RedactionCount`.
 
 ## Local Chat
 
