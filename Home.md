@@ -18,6 +18,10 @@ pnpm exec rgr search "Which decision changed the rollout?"
 
 `rgr setup` creates ignored local state under `.ragmir/`. Search results include source paths, excerpts, chunk references, line ranges, and PDF pages when available.
 
+Ingestion commits files in durable batches of 25 by default. If the process stops, run `rgr ingest`
+again to resume from the last committed batch. Use `rgr status --json` to inspect the current run,
+per-stage file counts, errors, and last activity.
+
 ## Choose an interface
 
 | Interface | Use it for |
@@ -44,6 +48,10 @@ flowchart LR
 ```
 
 The default `local-hash` retrieval path needs no account, hosted document store, or model download. Semantic embeddings, OCR, Chat, and TTS models are explicit optional setup steps.
+
+`rgr ingest --rebuild` prepares a separate local index generation. The current healthy index stays
+active until the replacement passes row-count, checksum, and duplicate-ID validation, then an
+atomic manifest update activates it.
 
 Ragmir does not open an HTTP port. Use the local stdio MCP server for coding agents, or embed one persistent TypeScript client per project root when a Node.js process owns the workflow. A network-facing host owns authentication, authorization, rate limits, and transport security.
 

@@ -10,13 +10,13 @@ Run `rgr` in the repository that owns the knowledge base. `rgr --help` and `rgr 
 | `init` | Create basic local configuration only |
 | `doctor [--fix]` | Check setup, index freshness, and safe repairs |
 | `preview` | Parse, redact, and chunk without writing an index |
-| `ingest [--rebuild]` | Incrementally index sources or rebuild after retrieval changes |
+| `ingest [--rebuild] [--batch-size N]` | Index sources in resumable batches or rebuild after retrieval changes |
 | `search <query>` | Return ranked cited passages |
 | `ask <query>` | Return cited context without model synthesis |
 | `research <query>` | Run audit-backed multi-query retrieval |
 | `audit [--unsupported]` | Compare files with the index and report skipped content |
 | `bases` | List root and nested monorepo knowledge bases |
-| `status` | Show the effective configuration and indexed chunk count |
+| `status` | Show configuration, indexed chunks, and the latest ingestion progress |
 | `security-audit [--strict]` | Check privacy and local-state posture |
 
 ## Sources and retrieval
@@ -29,6 +29,27 @@ rgr search "migration" --context-path "Guide > Migration" --explain
 ```
 
 Search, ask, and research support include and exclude path filters. Use `--compact` when consumer context is limited. Use `--explain` to expose reciprocal-rank-fusion contributions, retriever ranks, raw backend scores, and matched terms without changing ranking.
+
+## Resumable ingestion
+
+```bash
+rgr ingest
+rgr status --json
+rgr ingest --batch-size 10
+```
+
+The default batch contains 25 files. Ragmir atomically records per-file progress under
+`.ragmir/storage/` after parsing, embedding, and index writes. Starting `rgr ingest` again resumes a
+compatible interrupted run. Files already committed to the index are not parsed or embedded again;
+pending, failed, or changed files are retried.
+
+`rgr status --json` reports `runId`, `status`, `mode`, `resumed`, `batchSize`, `lastActivityAt`, the
+indexed chunk count, and file counts for `pending`, `parsed`, `embedded`, `indexed`, and `error`
+states. The human-readable status prints a compact version of the same progress.
+
+`rgr ingest --rebuild` writes into an isolated local generation. The current healthy index remains
+active until the replacement table and manifest pass row-count, checksum, and duplicate-ID
+validation. Re-run the same command to resume an interrupted staged rebuild.
 
 ## Optional local features
 

@@ -16,6 +16,17 @@ Run `rgr setup`. It creates `.ragmir/config.json`, local ignore rules, and optio
 
 Check `rgr sources list`, run `rgr ingest`, then use `rgr audit` to compare files with the index. Use `rgr ingest --rebuild` after changing the embedding provider, model, or chunking.
 
+## Ingestion was interrupted
+
+Run `rgr status --json`, then start `rgr ingest` again. A compatible run resumes from its last
+committed file batch. Files already written to the index are not parsed or embedded again. Pending,
+failed, or changed files are retried. A different source inventory or indexing policy starts a new
+safe run.
+
+An interrupted `rgr ingest --rebuild` leaves the previous complete index active. Run the rebuild
+again to continue its isolated generation. If one document keeps failing, the status output names
+the file and preserves progress for the healthy files.
+
 ## Scanned document has no text
 
 `rgr ingest --json` reports `emptyTextFiles`. For scanned PDFs:
@@ -41,4 +52,3 @@ Run `rgr security-audit --strict`. It reports the exact local control that confl
 Run `rgr chat doctor` or `rgr audio --doctor`. Normal offline use requires the optional public models to be present already.
 
 Canonical source: [docs/troubleshooting.md](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/troubleshooting.md).
-

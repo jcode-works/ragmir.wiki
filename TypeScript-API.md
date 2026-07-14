@@ -24,6 +24,29 @@ const results = await search("Which decision changed the rollout?", options)
 
 Results include `relativePath`, `citation`, `chunkIndex`, exact text, line ranges, page ranges when available, structural context, and optional score explanations.
 
+### Resumable ingestion
+
+```ts
+import { getIngestionProgress, ingest, loadConfig } from "@jcode.labs/ragmir"
+
+const cwd = process.cwd()
+await ingest({
+  cwd,
+  batchSize: 10,
+  onProgress(progress) {
+    console.log(progress.indexedFiles, progress.totalFiles)
+  },
+})
+
+const progress = await getIngestionProgress(await loadConfig(cwd))
+console.log(progress?.runId, progress?.status, progress?.resumed)
+```
+
+`IngestOptions.batchSize` defaults to 25 files. `onProgress` receives durable progress after state
+transitions. A later `ingest` call resumes a compatible interrupted run and reconciles files already
+written to the index before doing more parsing or embedding. `rebuild: true` uses an isolated table
+generation and activates it only after validation.
+
 ## Persistent client
 
 Use one persistent client per project root when a stateful Node.js process performs repeated retrieval:
@@ -61,12 +84,12 @@ Ragmir targets a stateful Node.js process with a local filesystem. It does not p
 | Area | Exports |
 | --- | --- |
 | Project and sources | `initProject`, `setupProject`, `loadConfig`, `knowledgeBaseIdentity`, `discoverKnowledgeBases`, `getKnowledgeBaseContext`, `getKnowledgeBaseSourceCatalog`, `listSourceEntries`, `addSourceEntries` |
-| Index and retrieve | `ingest`, `audit`, `previewChunks`, `search`, `ask`, `research`, `expandCitation`, `compactSearchResults`, `compactResearchReport`, `evaluateGoldenQueries` |
+| Index and retrieve | `ingest`, `getIngestionProgress`, `audit`, `previewChunks`, `search`, `ask`, `research`, `expandCitation`, `compactSearchResults`, `compactResearchReport`, `evaluateGoldenQueries` |
 | Operations | `doctor`, `securityAudit`, `ingestionLimits`, `accessLogUsageReport`, `destroyIndex`, `redactText`, `routePrompt` |
 | Optional local capabilities | `enableSemanticEmbeddings`, `pullEmbeddingModel`, `clearTransformersCache`, `inspectPdfOcr`, `configurePdfOcr`, `extractPdfPage` |
 | Integrations | `createMcpServer`, `connectMcpServer`, `serveMcp`, `installAgentSkills`, `installSkill`, `inspectAgentIntegration`, `parseAgentTargets`, `rgrCommand` |
 
-Core exports named option and result types for every public signature, including `RagmirClientOptions`, `OperationOptions`, `RagmirErrorCode`, `IngestOptions`, `SearchOptions`, `EnableSemanticEmbeddingsResult`, `PullEmbeddingModelResult`, and `RedactionCount`.
+Core exports named option and result types for every public signature, including `RagmirClientOptions`, `OperationOptions`, `RagmirErrorCode`, `IngestOptions`, `IngestResult`, `IngestionProgress`, `IngestionFileStage`, `IngestionRunMode`, `IngestionRunStatus`, `SearchOptions`, `EnableSemanticEmbeddingsResult`, `PullEmbeddingModelResult`, and `RedactionCount`.
 
 ## Local Chat
 
