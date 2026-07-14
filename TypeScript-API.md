@@ -64,6 +64,7 @@ Use `setupChatModel` once, then `generateChatAnswer` for normal generation. `doc
 import { renderSpeech } from "@jcode.labs/ragmir-tts"
 
 const result = await renderSpeech({
+  cwd: process.cwd(),
   textFile: ".ragmir/reports/release-brief.md",
   outputPath: ".ragmir/audio/release-brief.wav",
   engine: "transformers",

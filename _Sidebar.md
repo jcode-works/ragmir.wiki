@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[Getting Started]]
+- [[Use Cases]]
 - [[Agent Integration]]
 - [[CLI Reference]]
 - [[TypeScript API]]

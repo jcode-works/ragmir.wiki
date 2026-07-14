@@ -1,13 +1,13 @@
 # Agent integration
 
-Ragmir gives the AI or automation you choose cited local passages through the CLI or a stdio MCP server. Core never calls a model itself.
+Ragmir is the local RAG layer for coding agents and scripts that need cited project passages through the CLI, TypeScript, or a stdio MCP server. Core never calls a model or generates answers.
 
 ## Choose the handoff
 
 | Path | What stays local | What crosses the boundary |
 | --- | --- | --- |
-| Hosted AI | Corpus, index, and retrieval | Only passages returned to the consumer |
-| Local AI or automation | Corpus, index, retrieval, and consumer | Nothing unless that consumer uses a network service |
+| Hosted coding agent | Corpus, index, and retrieval | Only passages returned to the consumer |
+| Local coding agent or script | Corpus, index, retrieval, and consumer | Nothing unless that consumer uses a network service |
 | Ragmir Chat | Corpus, index, retrieval, and answer generation | One explicit model download during setup |
 
 ## Install native helpers

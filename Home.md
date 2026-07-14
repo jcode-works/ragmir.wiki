@@ -1,8 +1,8 @@
 # Ragmir
 
-Ragmir is an open-source, local-first retrieval toolkit for the documents and code your agents and automations need. It indexes the files you choose, stores the index inside the project, and returns cited passages through a CLI, TypeScript API, or local MCP server.
+Ragmir is an open-source local RAG for coding agents and scripts on Node.js. It indexes the project files you choose, stores the index inside the project, and returns cited passages through a CLI, TypeScript API, or local MCP server.
 
-Ragmir Core is model-agnostic and does not call a model. Use the AI or automation you already have, or pair retrieval with a local consumer when no passage may leave the workstation.
+Ragmir Core is model-agnostic and does not call a model or generate answers. Use the coding agent or script you already have, or pair retrieval with a local consumer when no passage may leave the workstation.
 
 ## Start in five commands
 
@@ -10,7 +10,7 @@ Ragmir requires Node.js 20 or later.
 
 ```bash
 pnpm add -D @jcode.labs/ragmir
-pnpm exec rgr setup
+pnpm exec rgr setup --agents codex
 pnpm exec rgr sources add "docs/**/*.md"
 pnpm exec rgr ingest
 pnpm exec rgr search "Which decision changed the rollout?"
@@ -24,7 +24,7 @@ pnpm exec rgr search "Which decision changed the rollout?"
 | --- | --- |
 | `rgr` CLI | Setup, ingest, cited search, audit, and maintenance |
 | TypeScript API | Embed typed retrieval in a Node.js application |
-| Local MCP server | Give agents and workflows bounded project evidence |
+| Local MCP server | Give coding agents bounded project evidence |
 | Ragmir Chat | Generate cited answers with an optional local GGUF model |
 | Ragmir TTS | Render local WAV audio or explicit online MP3 |
 
@@ -37,7 +37,7 @@ flowchart LR
     C --> D["Cited passages"]
     D --> E["CLI"]
     D --> F["TypeScript API"]
-    D --> G["MCP agents and automations"]
+    D --> G["MCP coding agents and scripts"]
     D -. optional .-> H["Local GGUF chat"]
 ```
 
@@ -46,6 +46,7 @@ The default `local-hash` retrieval path needs no account, hosted document store,
 ## Guides
 
 - [[Getting Started]]
+- [[Use Cases]]
 - [[Agent Integration]]
 - [[CLI Reference]]
 - [[TypeScript API]]
@@ -55,6 +56,6 @@ The default `local-hash` retrieval path needs no account, hosted document store,
 - [[Offline TTS]]
 - [[Troubleshooting]]
 
-Start with [[Getting Started]] for a complete local setup and verification path. The other pages are focused references for a specific interface or operational concern.
+Start with [[Getting Started]] for a complete local setup and verification path. Continue with [[Use Cases]] for practical, privacy-aware workflows. The other pages are focused references for a specific interface or operational concern.
 
 The repository documentation remains canonical. See the [README](https://github.com/jcode-works/jcode-ragmir#readme), [release history](https://github.com/jcode-works/jcode-ragmir/releases), and [runnable examples](https://github.com/jcode-works/jcode-ragmir#runnable-examples) for the current code-backed source.

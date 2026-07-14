@@ -1,6 +1,6 @@
 # Getting started
 
-This guide takes a repository from no Ragmir state to a verified cited search. Ragmir requires Node.js 20 or later and keeps generated state under the ignored `.ragmir/` directory.
+This guide takes a repository from no Ragmir state to verified cited context for a coding agent or script. Ragmir requires Node.js 20 or later and keeps generated state under the ignored `.ragmir/` directory.
 
 ## 1. Install Core in the repository
 
@@ -21,10 +21,10 @@ The examples below use `pnpm exec rgr`. Replace it with `npx rgr` in an npm proj
 ## 2. Initialize local state
 
 ```bash
-pnpm exec rgr setup
+pnpm exec rgr setup --agents codex
 ```
 
-Setup creates `.ragmir/config.json`, adds the local state directory to Git ignore rules, and prepares the project runner. Core uses the offline `local-hash` retrieval provider unless semantic retrieval is selected explicitly.
+Setup creates `.ragmir/config.json`, adds the local state directory to Git ignore rules, prepares the project runner, and installs the selected project-scoped agent helper. Replace `codex` with a comma-separated list such as `claude,codex,kimi,opencode,cline`, or omit `--agents` when a script will call the CLI or TypeScript API directly. Core uses the offline `local-hash` retrieval provider unless semantic retrieval is selected explicitly.
 
 ## 3. Select the evidence
 
@@ -86,7 +86,8 @@ Images and legacy `.doc` files need an explicitly configured local extractor. Ra
 | Goal | Continue with |
 | --- | --- |
 | Operate the index from a terminal or script | [[CLI Reference]] |
-| Give an AI or automation bounded cited passages | [[Agent Integration]] |
+| Adapt a complete project workflow | [[Use Cases]] |
+| Give a coding agent or script bounded cited passages | [[Agent Integration]] |
 | Embed retrieval in a Node.js application | [[TypeScript API]] |
 | Tighten local privacy controls | [[Security Hardening]] |
 | Generate answers with an optional local model | [[Offline Chat]] |
