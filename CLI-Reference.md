@@ -36,10 +36,14 @@ Search, ask, and research support include and exclude path filters. Use `--compa
 rgr models pull --enable
 rgr ocr setup --language eng+fra
 rgr chat setup --profile fast
+printf '%s\n' "Non-sensitive model preload text." > /tmp/ragmir-tts-preload.txt
+rgr audio /tmp/ragmir-tts-preload.txt --allow-remote-models --out .ragmir/audio/preload.wav
 rgr audio ./brief.md --offline --out .ragmir/audio/brief.wav
 ```
 
-OCR runs only for blank PDF pages. Chat and offline audio use preloaded local models during normal operation.
+OCR runs only for blank PDF pages. The first audio command explicitly downloads the model using
+non-sensitive text. The second command requires that prepared cache and performs no download. See
+[[Offline TTS]] for the complete preparation and privacy boundary.
 
 ## Automation
 

@@ -95,6 +95,15 @@ Use `setupChatModel` once, then `generateChatAnswer` for normal generation. `doc
 ```ts
 import { renderSpeech } from "@jcode.labs/ragmir-tts"
 
+await renderSpeech({
+  cwd: process.cwd(),
+  text: "Non-sensitive model preload text.",
+  outputPath: "/tmp/ragmir-tts-preload.wav",
+  engine: "transformers",
+  language: "en",
+  allowRemoteModels: true,
+})
+
 const result = await renderSpeech({
   cwd: process.cwd(),
   textFile: ".ragmir/reports/release-brief.md",
@@ -105,6 +114,10 @@ const result = await renderSpeech({
 })
 ```
 
-`renderSpeech` renders caller-supplied text. It does not retrieve evidence or create a summary. `doctor`, `isTtsLanguage`, `mmsModelForLanguage`, `edgeVoiceForLanguage`, and `modelCacheExists` support runtime inspection and custom integrations.
+`renderSpeech` renders caller-supplied text. It does not retrieve evidence or create a summary. The
+first call explicitly prepares the model with non-sensitive text. Later calls can keep
+`allowRemoteModels: false` for confidential content. `doctor`, `isTtsLanguage`,
+`mmsModelForLanguage`, `edgeVoiceForLanguage`, and `modelCacheExists` support runtime inspection and
+custom integrations.
 
 The complete list of runtime exports, constants, option types, and result types is versioned in the [canonical API reference](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/api-reference.md).

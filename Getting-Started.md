@@ -17,6 +17,8 @@ npm install --save-dev @jcode.labs/ragmir
 ```
 
 The examples below use `pnpm exec rgr`. Replace it with `npx rgr` in an npm project.
+Core does not install the optional Chat or TTS packages. Add either package separately only when the
+workflow needs local answer generation or audio rendering.
 
 ## 2. Initialize local state
 

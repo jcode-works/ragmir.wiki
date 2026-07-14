@@ -28,6 +28,8 @@ pnpm exec rgr search "Which decision changed the rollout?"
 | Ragmir Chat | Generate cited answers with an optional local GGUF model |
 | Ragmir TTS | Render local WAV audio or explicit online MP3 |
 
+Installing Core does not install Chat or TTS. Both remain separate optional packages.
+
 ## How retrieval works
 
 ```mermaid
