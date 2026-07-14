@@ -1,6 +1,6 @@
 # Ragmir
 
-Ragmir is open-source local RAG for your coding agents. It indexes the project files you choose locally, keeps the corpus and index on your machine, and returns cited passages to agents and scripts through a CLI, TypeScript API, or local MCP server. The default `local-hash` path indexes and retrieves offline, with no account, API key, or model download.
+**Confidential local RAG for your coding agents.** Ragmir indexes the project files you choose locally, keeps the corpus and index on your machine, and returns cited passages to agents and scripts through a CLI, TypeScript API, or local MCP server. The default `local-hash` path indexes and retrieves offline, with no account, API key, or model download.
 
 Ragmir Core is model-agnostic and does not call a model or generate answers. Use the coding agent or script you already have, or pair retrieval with a local consumer when no passage may leave the workstation.
 
