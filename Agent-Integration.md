@@ -1,6 +1,6 @@
 # Agent integration
 
-Ragmir is the local RAG layer for coding agents and scripts that need cited project passages through the CLI, TypeScript, or a stdio MCP server. Core never calls a model or generates answers.
+Ragmir is the local RAG layer for coding agents and scripts that need cited retrieval from confidential project documents through the CLI, TypeScript, or a stdio MCP server. Core indexes selected files on the workstation, keeps the corpus and generated index there, works offline by default with `local-hash`, and does not upload source documents or call a model.
 
 ## Choose the handoff
 

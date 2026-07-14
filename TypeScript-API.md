@@ -8,7 +8,7 @@ Ragmir publishes three ESM packages for Node.js 20 or later:
 | `@jcode.labs/ragmir-chat` | Generate a cited answer from supplied passages with a local GGUF model |
 | `@jcode.labs/ragmir-tts` | Render reviewed text as local WAV or explicit online MP3 audio |
 
-Use the CLI or MCP server when an agent only needs evidence. Use these APIs when a Node.js process owns the workflow. All project paths resolve from `cwd` or the current working directory.
+Use the CLI or MCP server when an agent only needs evidence. Use these APIs when a Node.js process owns the workflow. All project paths resolve from `cwd` or the current working directory. With the default `local-hash` provider, Core indexes and retrieves private files locally and offline. Only passages a caller explicitly hands to an external consumer cross that boundary.
 
 ## Core retrieval
 
