@@ -1,12 +1,17 @@
 # Ragmir
 
-**Confidential local RAG for your coding agents.** Ragmir indexes the project files you choose locally, keeps the corpus and index on your machine, and returns cited passages to agents and scripts through a CLI, TypeScript API, or local MCP server. The default `local-hash` path indexes and retrieves offline, with no account, API key, or model download.
+**Confidential local RAG for your coding agents.**
+
+*Stop sending confidential documents directly to the cloud.*
+
+Ragmir indexes the project files you choose locally, keeps the corpus and index on your machine, and returns cited passages to agents and scripts through a CLI, TypeScript API, or local MCP server. The default `local-hash` path indexes and retrieves offline, with no account, API key, or model download.
 
 Ragmir Core is model-agnostic and does not call a model or generate answers. Use the coding agent or script you already have, or pair retrieval with a local consumer when no passage may leave the workstation.
 
 ## Start in five commands
 
-Ragmir requires Node.js 20 or later.
+Ragmir requires Node.js 20 or later. At a pnpm workspace root, use `pnpm add -Dw` in the first
+command; otherwise install Ragmir in the package that owns the source files.
 
 ```bash
 pnpm add -D @jcode.labs/ragmir
@@ -49,9 +54,12 @@ flowchart LR
 
 The default `local-hash` retrieval path needs no account, hosted document store, or model download. Semantic embeddings, OCR, Chat, and TTS models are explicit optional setup steps.
 
+For team use, synchronize the same source-of-truth folder with an existing tool and let each developer ingest it locally. Ragmir deliberately has no built-in cloud sync or shared hosted database. Keep versions and retrieval configuration aligned, then run `rgr audit` after each sync because missing, partial, or extra source files produce different local evidence.
+
 `rgr ingest --rebuild` prepares a separate local index generation. The current healthy index stays
 active until the replacement passes row-count, checksum, and duplicate-ID validation, then an
-atomic manifest update activates it.
+atomic manifest update activates it. Older generated tables remain available for searches that
+already opened them; `rgr destroy-index --yes` removes all generated index storage.
 
 Ragmir does not open an HTTP port. Use the local stdio MCP server for coding agents, or embed one persistent TypeScript client per project root when a Node.js process owns the workflow. A network-facing host owns authentication, authorization, rate limits, and transport security.
 

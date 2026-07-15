@@ -56,7 +56,12 @@ pnpm exec rgr ingest
 pnpm exec rgr research "Which requirements constrain the billing export?" --compact
 ```
 
-The folder may contain PDF roadmaps, XLSX story lists, and DOCX architecture notes. Preview before ingestion, exclude unrelated folders, and verify the cited source date before implementing a feature. Ragmir indexes the local synchronized copy and does not authenticate to Drive.
+The folder may contain PDF roadmaps, XLSX story lists, and DOCX architecture notes. Preview before ingestion, exclude unrelated folders, and verify the cited source date before implementing a feature. Ragmir indexes the local synchronized copy and does not authenticate to Drive or provide cloud synchronization.
+
+For a team, synchronize the same source-of-truth folder on every workstation and keep the Ragmir
+version, configuration, embedding provider, and model aligned. Each developer builds an equivalent
+local index. Sync before `rgr ingest`, then run `rgr audit`: a missing, partially synchronized, or
+extra file in the selected raw or source folder makes that developer's evidence diverge.
 
 The expected flow is `feature request -> Ragmir compares matching requirements across local files -> coding agent orders dependencies and acceptance criteria -> code and tests remain traceable to the sources`.
 

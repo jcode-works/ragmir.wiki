@@ -45,7 +45,8 @@ console.log(progress?.runId, progress?.status, progress?.resumed)
 `IngestOptions.batchSize` defaults to 25 files. `onProgress` receives durable progress after state
 transitions. A later `ingest` call resumes a compatible interrupted run and reconciles files already
 written to the index before doing more parsing or embedding. `rebuild: true` uses an isolated table
-generation and activates it only after validation.
+generation and activates it only after validation. Older generated tables remain available for
+searches that already opened them; `destroyIndex` removes all generated index storage.
 
 ## Persistent client
 
@@ -75,7 +76,7 @@ try {
 
 The client exposes `ingest`, `search`, `ask`, `research`, `expandCitation`, `status`, `sources`, and an idempotent `close`. It reuses one local LanceDB connection, serializes ingestion for the same index inside one Node.js process, and waits for active operations before closing. Use the top-level functions for one-shot scripts.
 
-`signal` and `timeoutMs` are available on ingestion, search, ask, research, and citation expansion. Client failures use `RagmirError` with stable `ABORTED`, `CLIENT_CLOSED`, `INTERNAL`, `INVALID_ARGUMENT`, or `TIMEOUT` codes. Cancellation is cooperative between operation phases.
+`signal` and `timeoutMs` are available on client retrieval, ingestion, status, and source-catalog operations, and on the corresponding diagnostic and evaluation functions that may scan local state. Client failures use `RagmirError` with stable `ABORTED`, `CLIENT_CLOSED`, `INTERNAL`, `INVALID_ARGUMENT`, or `TIMEOUT` codes. Cancellation is cooperative between operation phases.
 
 Ragmir targets a stateful Node.js process with a local filesystem. It does not provide an HTTP listener or a fixed port. A network-facing application owns authentication, authorization, rate limits, and transport security.
 
@@ -139,8 +140,9 @@ const result = await renderSpeech({
 
 `renderSpeech` renders caller-supplied text. It does not retrieve evidence or create a summary. The
 first call explicitly prepares the model with non-sensitive text. Later calls can keep
-`allowRemoteModels: false` for confidential content. `doctor`, `isTtsLanguage`,
-`mmsModelForLanguage`, `edgeVoiceForLanguage`, and `modelCacheExists` support runtime inspection and
-custom integrations.
+`allowRemoteModels: false` for confidential content. Rendering accepts an `AbortSignal`; Edge
+rendering also accepts `edgeTimeoutMs` and defaults to `DEFAULT_EDGE_TTS_TIMEOUT_MS`. `doctor`,
+`isTtsLanguage`, `mmsModelForLanguage`, `edgeVoiceForLanguage`, and `modelCacheExists` support
+runtime inspection and custom integrations.
 
 The complete list of runtime exports, constants, option types, and result types is versioned in the [canonical API reference](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/api-reference.md).

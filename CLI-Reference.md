@@ -23,12 +23,14 @@ Run `rgr` in the repository that owns the knowledge base. `rgr --help` and `rgr 
 
 ```bash
 rgr sources add "docs/**/*.md" "!docs/archive/**"
+rgr sources list
 rgr preview --path docs --max-files 5 --max-chunks 3
 rgr search "migration" --top-k 5 --context-radius 1
+rgr search "migration" --include-path docs --exclude-path docs/archive
 rgr search "migration" --context-path "Guide > Migration" --explain
 ```
 
-Search, ask, and research support include and exclude path filters. Use `--compact` when consumer context is limited. Use `--explain` to expose reciprocal-rank-fusion contributions, retriever ranks, raw backend scores, and matched terms without changing ranking.
+`sources add` accepts paths, globs, and `!` exclusions. Search, ask, and research support include, exclude, and structural-context path filters. Use `--compact` when consumer context is limited. Search and ask accept `--explain` to expose reciprocal-rank-fusion contributions, retriever ranks, raw backend scores, and matched terms without changing ranking.
 
 ## Resumable ingestion
 
@@ -38,10 +40,14 @@ rgr status --json
 rgr ingest --batch-size 10
 ```
 
-The default batch contains 25 files. Ragmir atomically records per-file progress under
-`.ragmir/storage/` after parsing, embedding, and index writes. Starting `rgr ingest` again resumes a
-compatible interrupted run. Files already committed to the index are not parsed or embedded again;
-pending, failed, or changed files are retried.
+The default batch contains 25 files. After each batch, Ragmir atomically records per-file state and
+the current manifest under `.ragmir/storage/`. Starting `rgr ingest` again resumes a compatible
+interrupted run. Files already committed to the index are not parsed or embedded again; pending,
+failed, or changed files are retried.
+
+Every inventory pass recalculates each file's SHA-256, so a sync tool cannot hide a content change
+by preserving file size and modification time. A committed batch atomically replaces the changed
+source's chunks.
 
 `rgr status --json` reports `runId`, `status`, `mode`, `resumed`, `batchSize`, `lastActivityAt`, the
 indexed chunk count, and file counts for `pending`, `parsed`, `embedded`, `indexed`, and `error`
@@ -49,7 +55,9 @@ states. The human-readable status prints a compact version of the same progress.
 
 `rgr ingest --rebuild` writes into an isolated local generation. The current healthy index remains
 active until the replacement table and manifest pass row-count, checksum, and duplicate-ID
-validation. Re-run the same command to resume an interrupted staged rebuild.
+validation. Re-run the same command to resume an interrupted staged rebuild. Older generated tables
+remain available for searches that already opened them; `rgr destroy-index --yes` removes all
+generated index storage.
 
 ## Optional local features
 
@@ -58,8 +66,8 @@ rgr models pull --enable
 rgr ocr setup --language eng+fra
 rgr chat setup --profile fast
 printf '%s\n' "Non-sensitive model preload text." > /tmp/ragmir-tts-preload.txt
-rgr audio /tmp/ragmir-tts-preload.txt --allow-remote-models --out .ragmir/audio/preload.wav
-rgr audio ./brief.md --offline --out .ragmir/audio/brief.wav
+rgr audio /tmp/ragmir-tts-preload.txt --lang en --allow-remote-models --out .ragmir/audio/preload.wav
+rgr audio ./brief.md --lang en --offline --out .ragmir/audio/brief.wav
 ```
 
 OCR runs only for blank PDF pages. The first audio command explicitly downloads the model using

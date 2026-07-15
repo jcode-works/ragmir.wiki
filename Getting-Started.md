@@ -16,7 +16,8 @@ With npm:
 npm install --save-dev @jcode.labs/ragmir
 ```
 
-The examples below use `pnpm exec rgr`. Replace it with `npx rgr` in an npm project.
+At a pnpm workspace root, use `pnpm add -Dw`; otherwise install Ragmir in the package that owns the
+source files. The examples below use `pnpm exec rgr`. Replace it with `npx rgr` in an npm project.
 Core does not install the optional Chat or TTS packages. Add either package separately only when the
 workflow needs local answer generation or audio rendering.
 
@@ -26,7 +27,7 @@ workflow needs local answer generation or audio rendering.
 pnpm exec rgr setup --agents codex
 ```
 
-Setup creates `.ragmir/config.json`, adds the local state directory to Git ignore rules, prepares the project runner, and installs the selected project-scoped agent helper. Replace `codex` with a comma-separated list such as `claude,codex,kimi,opencode,cline`, or omit `--agents` when a script will call the CLI or TypeScript API directly. Core uses the offline `local-hash` retrieval provider unless semantic retrieval is selected explicitly.
+Setup creates `.ragmir/config.json`, adds the local state directory to Git ignore rules, prepares the project runner, and installs the selected project-scoped agent helper. Replace `codex` with a comma-separated list such as `claude,codex,kimi,opencode,cline`. Omitting `--agents` installs helpers for every supported agent; use `rgr init` instead when a script only needs basic CLI or TypeScript configuration. Core uses the offline `local-hash` retrieval provider unless semantic retrieval is selected explicitly.
 
 ## 3. Select the evidence
 

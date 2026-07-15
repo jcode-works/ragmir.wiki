@@ -19,13 +19,17 @@ Check `rgr sources list`, run `rgr ingest`, then use `rgr audit` to compare file
 ## Ingestion was interrupted
 
 Run `rgr status --json`, then start `rgr ingest` again. A compatible run resumes from its last
-committed file batch. Files already written to the index are not parsed or embedded again. Pending,
-failed, or changed files are retried. A different source inventory or indexing policy starts a new
-safe run.
+committed file batch. Files in `parsed` or `embedded` state without a committed index write are
+retried; files already in `indexed` state are not parsed or embedded again. A different source
+inventory or indexing policy starts a new safe run.
 
 An interrupted `rgr ingest --rebuild` leaves the previous complete index active. Run the rebuild
 again to continue its isolated generation. If one document keeps failing, the status output names
 the file and preserves progress for the healthy files.
+
+If durable ingestion state is invalid or inconsistent with the current configuration, Ragmir
+ignores it and starts a new safe run. It does not resume from untrusted table names or staged
+manifest paths.
 
 ## Scanned document has no text
 
@@ -42,6 +46,13 @@ OCR is local and opt-in. Images and legacy `.doc` files require explicitly confi
 ## Weak search results
 
 Confirm coverage with `rgr audit`. Try a more specific query, `--context-radius 1`, a higher `--top-k`, or `--explain`. For semantic retrieval, run `rgr models pull --enable` and then rebuild.
+
+## Team members get different results
+
+Confirm the shared source folder finished synchronizing, then compare the Ragmir version,
+configuration, embedding provider, model, and `rgr sources list` output. Missing, partial, or extra
+files create different local indexes. Run `rgr ingest` and `rgr audit` after synchronization; do not
+share an actively written `.ragmir/storage/` directory.
 
 ## Strict audit fails
 
