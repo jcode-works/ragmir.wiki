@@ -100,9 +100,8 @@ Core exports named option and result types for every public signature, including
 `createTeamSnapshot` and its file helpers expose the same metadata-only team workflow as the CLI.
 `TeamSnapshot.ready` describes operational index readiness. `TeamComparison.securityAdvisories`
 reports local and peer privacy-warning counts separately, so advisory-only differences do not
-prevent `status: "synchronized"`. `compareTeamSnapshots` accepts existing 2.19.0 through 2.19.2
-snapshots and derives their operational state from stored corpus and health fields without a schema
-migration.
+prevent `status: "synchronized"`. `compareTeamSnapshots` accepts existing v2.19 snapshots and
+derives their operational state from stored corpus and health fields without a schema migration.
 
 `inspectUpgrade` previews compatibility; `upgradeProject` refreshes helpers and safely ingests or
 rebuilds before the new runtime accepts retrieval. A long-running host can keep its already loaded

@@ -74,8 +74,8 @@ ordered actions. `--json` returns the complete diff; `--strict` exits with code 
 operational indexes are synchronized. `securityAdvisories`, `localSecurityAdvisories`, and
 `peerSecurityAdvisories` keep privacy follow-ups visible without turning matching indexes into
 `not-ready`. Review them with `rgr security-audit`; they do not require deleting or rebuilding a
-healthy index. Snapshots written by Ragmir 2.19.0 through 2.19.2 remain compatible. The command
-never changes source files or chooses an authority.
+healthy index. Existing v2.19 snapshots remain compatible. The command never changes source files
+or chooses an authority.
 
 ## Safe upgrades
 

@@ -1,5 +1,9 @@
 # Agent integration
 
+For a repository-aware first installation, use the canonical prompt in [[Getting Started]]. It
+detects the package manager and existing Ragmir state, asks before changes or downloads, then
+configures and verifies the selected clients.
+
 Ragmir indexes selected project files locally and gives the AI or automation you choose cited
 passages through CLI, TypeScript, or a stdio MCP server. Core keeps the corpus and generated index
 on the workstation, works offline by default with `local-hash`, and never uploads source documents
@@ -88,8 +92,8 @@ compare fresh snapshots until `status=synchronized`.
 Operational readiness and security advisories are separate. A comparison can report
 `status=synchronized` together with local or peer advisory counts when the indexed bytes and
 operational configuration match but one workstation still needs `rgr security-audit`. Existing
-snapshots written by Ragmir 2.19.0 through 2.19.2 remain compatible; Ragmir derives their
-operational state from stored corpus and health fields without changing the snapshot schema.
+v2.19 snapshots remain compatible; Ragmir derives their operational state from stored corpus and
+health fields without changing the snapshot schema.
 
 Treat snapshots as sensitive metadata and share them only with teammates authorized for the corpus.
 Use `sourceFingerprintMode: "strict"` when a sync tool can preserve metadata while replacing
