@@ -1,6 +1,9 @@
 # Getting started
 
-This guide takes a repository from no Ragmir state to verified cited context for a coding agent or script. Ragmir requires Node.js 20 or later, indexes selected files locally, and keeps generated state under the ignored `.ragmir/` directory. The default `local-hash` path performs ingestion and retrieval offline.
+This guide takes a repository from no Ragmir state to verified cited context for a coding agent or
+script. Ragmir requires Node.js 22 or later, indexes selected files locally, and keeps generated
+state under the ignored `.ragmir/` directory. The default `local-hash` path performs ingestion and
+retrieval offline.
 
 ## 1. Install Core in the repository
 

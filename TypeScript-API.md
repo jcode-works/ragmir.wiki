@@ -1,6 +1,6 @@
 # TypeScript API
 
-Ragmir publishes three ESM packages for Node.js 20 or later:
+Ragmir publishes three ESM packages for Node.js 22 or later:
 
 | Package | Use it for |
 | --- | --- |
@@ -74,7 +74,11 @@ try {
 }
 ```
 
-The client exposes `ingest`, `search`, `ask`, `research`, `expandCitation`, `status`, `sources`, and an idempotent `close`. It reuses one local LanceDB connection, serializes ingestion for the same index inside one Node.js process, and waits for active operations before closing. Use the top-level functions for one-shot scripts.
+The client exposes `ingest`, `search`, `ask`, `research`, `expandCitation`, `status`, `sources`, and
+an idempotent `close`. It reuses one local LanceDB connection and waits for active operations before
+closing. Ragmir also serializes writers across local OS processes with a private heartbeat lock
+under `storageDir`; this is not a distributed lock for a shared network filesystem. Use the
+top-level functions for one-shot scripts.
 
 `signal` and `timeoutMs` are available on client retrieval, ingestion, status, and source-catalog operations, and on the corresponding diagnostic and evaluation functions that may scan local state. Client failures use `RagmirError` with stable `ABORTED`, `CLIENT_CLOSED`, `INTERNAL`, `INVALID_ARGUMENT`, or `TIMEOUT` codes. Cancellation is cooperative between operation phases.
 

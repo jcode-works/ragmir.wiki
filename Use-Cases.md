@@ -1,6 +1,8 @@
 # Use cases
 
-Ragmir is most useful when a coding agent or local script needs cited evidence from project files before acting. These workflows use ordinary local folders and fictional paths. Ragmir does not connect to Google Drive, Git hosting, or a visa service: another tool synchronizes files first, then Ragmir indexes the local copy.
+Ragmir is most useful when a coding agent or local script needs cited evidence from project files
+before acting. These workflows use ordinary local folders and fictional paths. Existing team tools
+can synchronize source folders first, then Ragmir indexes each local copy.
 
 ## Choose the interface
 
@@ -59,9 +61,10 @@ pnpm exec rgr research "Which requirements constrain the billing export?" --comp
 The folder may contain PDF roadmaps, XLSX story lists, and DOCX architecture notes. Preview before ingestion, exclude unrelated folders, and verify the cited source date before implementing a feature. Ragmir indexes the local synchronized copy and does not authenticate to Drive or provide cloud synchronization.
 
 For a team, synchronize the same source-of-truth folder on every workstation and keep the Ragmir
-version, configuration, embedding provider, and model aligned. Each developer builds an equivalent
-local index. Sync before `rgr ingest`, then run `rgr audit`: a missing, partially synchronized, or
-extra file in the selected raw or source folder makes that developer's evidence diverge.
+version, configuration, embedding provider, and model aligned. Each developer builds a local index.
+Sync before `rgr ingest`, run `rgr audit`, then compare `corpusFingerprint` from
+`rgr status --json`. Matching values confirm the same indexed paths and source bytes only when both
+indexes are ready with no missing or stale files.
 
 The expected flow is `feature request -> Ragmir compares matching requirements across local files -> coding agent orders dependencies and acceptance criteria -> code and tests remain traceable to the sources`.
 

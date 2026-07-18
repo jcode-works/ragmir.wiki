@@ -19,13 +19,28 @@ Ragmir reads `.ragmir/config.json` from the current directory or an ancestor. St
 | `privacyProfile` | `private` | Use `strict` for the strongest local floor |
 | `retrievalProfile` | `balanced` | Choose `fast`, `quality`, or an explicit custom budget |
 | `embeddingProvider` | `local-hash` | Select `transformers` only after an explicit preload |
+| `embeddingModelRevision` | Pinned for bundled profiles | Keep model identity reproducible |
+| `embeddingModelDigest` | `null` until model pull | Verify the resolved local artifact tree |
 | `topK` | `8` | Change the default passage count |
+| `mcpMaxTopK` | `10` | Bound passage requests from MCP consumers |
 | `mcpMaxOutputBytes` | `32768` | Bound variable-size MCP tool and resource JSON; the server also enforces an absolute 1 MiB ceiling |
 | `chunkSize` / `chunkOverlap` | `1200` / `200` | Tune chunking, then rebuild |
-| `maxFileBytes` | `50000000` | Raise only when the corpus justifies it |
+| `maxFileBytes` | `50000000` | Lower the per-file parser budget; 50 MB is the hard ceiling |
+| `ingestConcurrency` | `4` | Bound concurrent parsers; values above `8` are rejected |
+| `sourceFingerprintMode` | `fast` | Use `strict` when sync tools may preserve changed-file metadata |
+| `incrementalFailurePolicy` | `preserve-last-good` | Choose whether stale evidence remains available after a failed changed file |
+| `workloadLimits` | Bounded defaults | Tune active work, queue length, and queue deadlines only after benchmarking |
 | `includeExtensions` | `[]` | Add safe custom text extensions |
 
 Changing an embedding provider, model, or chunking field requires `rgr ingest --rebuild`.
+
+## Stable team source configuration
+
+Prefer stable directories and globs over a tracked configuration regenerated from whichever files
+exist on one machine. After synchronization, ingest locally and compare `corpusFingerprint` from
+`rgr status --json`. Matching values prove identical indexed relative paths and source bytes only
+when both indexes are ready and report no missing or stale files. Keep version, configuration,
+embedding provider, and model aligned separately.
 
 ## Semantic retrieval
 
@@ -61,8 +76,9 @@ Use `RAGMIR_*` environment variables for local experiments, then run `rgr status
 
 For a long-running process with multiple isolated project workflows, create one client per project
 root with `createRagmirClient({ cwd })`, keep process-wide environment overrides stable after
-startup, and close every client during shutdown. If several OS processes can ingest the same
-storage directory, the host must coordinate a single writer.
+startup, and close every client during shutdown. Ragmir serializes writers across local OS
+processes with a private heartbeat lock under `storageDir`; readers stay available. This is not a
+distributed lock, so do not put one writable index on a shared network filesystem.
 
 ## Parser safety limits
 

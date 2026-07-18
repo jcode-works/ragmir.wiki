@@ -4,9 +4,13 @@ Start with the smallest diagnostic:
 
 ```bash
 rgr doctor
+rgr doctor --deep
 rgr audit --unsupported
 rgr security-audit
 ```
+
+The first command reads the last successful manifest health snapshot. Use `--deep` only when a
+live O(corpus) inventory and executable security probes are needed. `rgr audit` is also O(corpus).
 
 ## Project not initialized
 
@@ -50,9 +54,10 @@ Confirm coverage with `rgr audit`. Try a more specific query, `--context-radius 
 ## Team members get different results
 
 Confirm the shared source folder finished synchronizing, then compare the Ragmir version,
-configuration, embedding provider, model, and `rgr sources list` output. Missing, partial, or extra
-files create different local indexes. Run `rgr ingest` and `rgr audit` after synchronization; do not
-share an actively written `.ragmir/storage/` directory.
+configuration, embedding provider, model, and `rgr sources list` output. Run `rgr ingest` and
+`rgr audit`, then compare `corpusFingerprint` from `rgr status --json`. Matching values confirm the
+same indexed paths and bytes only when both reports have `ready=true` and no missing or stale files.
+Do not share an actively written `.ragmir/storage/` directory.
 
 ## Strict audit fails
 

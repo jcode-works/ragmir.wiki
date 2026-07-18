@@ -1,6 +1,9 @@
 # Agent integration
 
-Ragmir is a confidential local RAG for coding agents and scripts that need cited retrieval from project documents through the CLI, TypeScript, or a stdio MCP server. Core indexes selected files on the workstation, keeps the corpus and generated index there, works offline by default with `local-hash`, and does not upload source documents or call a model.
+Ragmir indexes selected project files locally and gives the AI or automation you choose cited
+passages through CLI, TypeScript, or a stdio MCP server. Core keeps the corpus and generated index
+on the workstation, works offline by default with `local-hash`, and never uploads source documents
+or calls a model.
 
 ## Choose the handoff
 
@@ -67,9 +70,16 @@ and authorization boundary.
 
 ## Teams and synchronized sources
 
-Ragmir has no hosted database or built-in cloud sync by design. Synchronize one source-of-truth folder with an existing tool, such as the Google Drive desktop app or a team script, then let each developer ingest locally. Keep the Ragmir version, configuration, embedding provider, and model aligned so the resulting local indexes remain equivalent.
+Use Git, Drive, or the team's existing file workflow to synchronize one source-of-truth folder,
+then let each developer ingest locally. Version stable directory or glob contracts instead of a
+generated enumeration of files present on one workstation. Keep the Ragmir version, configuration,
+embedding provider, and model aligned.
 
-Sync before `rgr ingest`, then run `rgr audit`. A missing, partially synchronized, or extra file in a selected raw or source folder makes that developer's evidence diverge. Synchronize source files, not an actively written `.ragmir/storage/` directory.
+Sync before `rgr ingest`, run `rgr audit`, then compare `corpusFingerprint` from
+`rgr status --json`, `status()`, or `ragmir_status`. Matching values confirm the same indexed
+relative paths and source bytes only when both reports are ready with no missing or stale files.
+Use `sourceFingerprintMode: "strict"` when a sync tool can preserve file metadata while replacing
+content. Synchronize source files, not an actively written `.ragmir/storage/` directory.
 
 ## Monorepos
 
