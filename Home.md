@@ -9,7 +9,7 @@ typed TypeScript API, or keep the complete workflow local with the optional Chat
 
 [Website](https://ragmir.com) · [npm](https://www.npmjs.com/package/@jcode.labs/ragmir) ·
 [Repository](https://github.com/jcode-works/jcode-ragmir) ·
-[Releases](https://github.com/jcode-works/jcode-ragmir/releases)
+[Releases](https://github.com/jcode-works/jcode-ragmir/releases) · [[Licensing]]
 
 ## Start in 60 seconds
 
@@ -33,7 +33,7 @@ Outcome: Core installed with the repository's package manager; useful sources se
 1) Which repository/monorepo base should own the knowledge base, and are nested app bases wanted?
 2) Which clients: Claude Code, Codex, Kimi, OpenCode, Cline, another MCP client, or none?
 3) Keep default offline local-hash, or allow one semantic-model download for better natural-language retrieval?
-4) Solo or team use? If team, what Git/Drive/folder revision is authoritative and who may receive metadata-only snapshots?
+4) Solo or team? If team, is Git upstream authoritative, and should safe pulls be automatic or disabled with --no-pull?
 5) Core only, or optional Chat? For Chat choose lite (~0.49 GB), fast (~3.35 GB), or quality (~5.15 GB).
 6) Optional TTS? Ask language (en/fr/es offline; ja/th/zh require explicit Edge unless a local model is supplied) and whether text may reach Edge.
 7) Which private/external folders are allowed, which must never be indexed, and may I install packages, edit local config, and run approved downloads now?
@@ -46,7 +46,7 @@ Outcome: Core installed with the repository's package manager; useful sources se
 - Run preview and audit --unsupported before ingest. Review redactions, unsupported/oversized files, duplicates, chunks, and sensitive paths. Fix config first, then ingest.
 - For an existing install, use rgr upgrade and doctor --fix as indicated. Never delete the active index first. Rebuild only for incompatible embedding, chunk, or index-policy changes.
 - Enable semantic retrieval, preload Chat, or preload TTS only after consent. Use non-sensitive TTS preload text.
-- For teams, ingest locally, create an ignored metadata-only snapshot, compare it, explain every drift, and never choose authority automatically.
+- For Git teams, run rgr team sync. It safely pulls and ingests; --no-pull keeps Git manual. Snapshots are advanced diagnostics.
 
 4. Prove the result:
 - Run rgr doctor --deep, rgr audit --unsupported, and rgr security-audit.
@@ -85,7 +85,7 @@ Ingestion is incremental and resumable. Use `rgr doctor` to confirm readiness.
 | Model-agnostic Core | Cited retrieval for compatible agents, scripts, CLI, MCP, and TypeScript |
 | Production-grade ingestion | Bounded work, per-file durable progress, atomic rebuild activation, and local writer serialization |
 | Inspectable retrieval | Hybrid ranking explanations, evidence thresholds, stable tie-breaks, and vector diagnostics |
-| Open source | MIT packages, a static telemetry-free website, and no hosted Ragmir account |
+| Open source | AGPL-3.0-only packages, a commercial option for proprietary use, and no hosted Ragmir account |
 
 The default `local-hash` provider needs no model download. Semantic Transformers.js embeddings,
 local OCR, Chat, and TTS are explicit optional setup steps.
@@ -124,20 +124,18 @@ are separate optional packages loaded only when their commands are used.
 
 ```mermaid
 flowchart LR
-    A["Shared source folder"] --> B["Versioned source contract"]
-    B --> C["Local ingest per developer"]
-    C --> D["Ready index"]
-    D --> E["Export team snapshot"]
-    E --> F["Compare and resolve exact drift"]
+    A["Merge into the declared upstream"] --> B["rgr team sync"]
+    B --> C["Safe Git fast-forward"]
+    C --> D["Incremental local ingest"]
+    D --> E["Ready private index"]
 ```
 
-Teams use Git, Drive, or their existing file workflow to synchronize one source of truth, then
-build one local index per developer. `rgr team snapshot` exports authorized metadata without source
-text or absolute project paths. `rgr team compare` names version, configuration, local-only,
-peer-only, and changed-file drift, then gives ordered repair steps. Ragmir never guesses which copy
-is authoritative. Matching operational indexes remain synchronized when a privacy advisory still
-needs separate review. Existing v2.19 snapshots remain comparable after an upgrade; their
-operational readiness is derived from stored corpus and health metadata.
+Git-backed teams keep one private index per developer and run `rgr team sync` after reviewed changes
+land in the declared upstream. Ragmir fetches only that upstream, fast-forwards only a clean branch
+with no local-only commits or divergence, then reindexes changed sources incrementally. Dirty,
+ahead, diverged, detached, offline, and no-upstream states never rewrite history and return one
+action. Use `--no-pull` to keep branch updates manual or `--check` to preview. Advanced snapshots
+remain available for non-Git sources or exact drift analysis, including existing v2.19 snapshots.
 
 After updating Ragmir, run `rgr upgrade --check`, then `rgr upgrade` when required. Any incompatible
 replacement is built and validated separately before atomic activation; the previous valid index is
@@ -156,6 +154,7 @@ an operational index as needing repair.
 - [[Offline Chat]]
 - [[Offline TTS]]
 - [[Troubleshooting]]
+- [[Licensing]]
 
 Start with [[Getting Started]], then choose the focused guide for your interface or operational
 concern. The repository remains canonical for the complete

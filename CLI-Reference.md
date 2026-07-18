@@ -17,7 +17,8 @@ Run `rgr` in the repository that owns the knowledge base. `rgr --help` and `rgr 
 | `audit [--unsupported]` | Compare files with the index and report skipped content |
 | `bases` | List root and nested monorepo knowledge bases |
 | `status` | Show configuration, indexed chunks, and the latest ingestion progress |
-| `team snapshot`, `team compare` | Export and compare privacy-bounded team metadata |
+| `team sync` | Safely fast-forward the current Git upstream and refresh the local index |
+| `team snapshot`, `team compare` | Run advanced privacy-bounded drift diagnostics |
 | `upgrade [--check]` | Inspect compatibility or safely rebuild and refresh managed helpers |
 | `security-audit [--strict]` | Check privacy and local-state posture |
 
@@ -64,18 +65,27 @@ generated index storage.
 ## Team synchronization
 
 ```bash
-rgr team snapshot --label alice --output .ragmir/team/alice.json
-rgr team compare .ragmir/team/alice.json --local-label christophe
+rgr team sync
+```
+
+`team sync` fetches only the current branch upstream, fast-forwards only a clean branch with no
+local-only commits or divergence, then runs incremental ingestion. Git authentication is
+non-interactive and each command is bounded. Dirty, ahead, diverged, detached, no-upstream, fetch,
+and ingestion failures never rewrite history or delete the last valid index.
+
+Use `--no-pull` to fetch and compare without updating the branch, `--no-fetch` for an explicitly
+offline run, `--check` to inspect without changing Git or the index, `--strict` to return exit code 1
+when synchronization needs action, `--json` for typed output, and `--timeout-ms` to bound Git work.
+
+Snapshots are an advanced fallback for non-Git sources or exact drift investigation:
+
+```bash
+rgr team snapshot --label local --output .ragmir/team/local.json
+rgr team compare .ragmir/team/local.json --local-label peer
 ```
 
 Snapshots contain relative paths, checksums, readiness, version, and index settings, never source
-text or absolute project paths. `team compare` reports exact configuration and file drift plus
-ordered actions. `--json` returns the complete diff; `--strict` exits with code 1 unless both
-operational indexes are synchronized. `securityAdvisories`, `localSecurityAdvisories`, and
-`peerSecurityAdvisories` keep privacy follow-ups visible without turning matching indexes into
-`not-ready`. Review them with `rgr security-audit`; they do not require deleting or rebuilding a
-healthy index. Existing v2.19 snapshots remain compatible. The command never changes source files
-or chooses an authority.
+text or absolute project paths. Existing v2.19 snapshots remain compatible.
 
 ## Safe upgrades
 

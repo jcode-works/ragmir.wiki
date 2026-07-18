@@ -38,9 +38,14 @@ use `rgr upgrade` so Ragmir stages that rebuild without deleting the active inde
 ## Stable team source configuration
 
 Prefer stable directories and globs over a tracked configuration regenerated from whichever files
-exist on one machine. After synchronization, ingest locally, export a metadata-only snapshot with
-`rgr team snapshot`, and inspect exact version, configuration, local-only, peer-only, and changed-file
-drift with `rgr team compare`. The lower-level `corpusFingerprint` remains a quick equality signal.
+exist on one machine. The active `.ragmir/config.json` stays local and ignored. A project can
+version a reviewed template while keeping machine-specific paths local. Git-backed teams use
+`rgr team sync` for the normal loop: fetch the current upstream, apply only a safe fast-forward,
+then ingest locally. `--no-pull` keeps branch updates manual and `--check` previews without changes.
+
+When Git is current but results still differ, use `rgr team snapshot` and `rgr team compare` for
+advanced source-contract and per-file drift diagnostics. The lower-level `corpusFingerprint`
+remains a quick equality signal.
 
 ## Semantic retrieval
 

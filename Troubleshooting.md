@@ -54,17 +54,15 @@ Confirm coverage with `rgr audit`. Try a more specific query, `--context-radius 
 
 ## Team members get different results
 
-Export `rgr team snapshot --label alice --output .ragmir/team/alice.json` on one workstation, then
-run `rgr team compare .ragmir/team/alice.json --local-label christophe` on the other. The report names
-version and configuration drift plus local-only, peer-only, and changed files. Confirm the declared
-Git commit, Drive revision, or shared folder before choosing a side, then synchronize, ingest, and
-compare fresh snapshots. Do not share an actively written `.ragmir/storage/` directory.
+For a Git-backed repository, start with `rgr team sync --json`. `current` and `updated` mean the
+fetched upstream and local index are aligned. Dirty, ahead, diverged, detached, and no-upstream
+states never modify the branch; follow the first recommended action through the normal Git or
+merge-request workflow. A fetch failure keeps the last valid index and marks upstream freshness as
+unverified. Use `--no-pull` when branch updates must remain manual.
 
-If the comparison reports `status=synchronized` together with security advisories, the indexed
-bytes and operational configuration match. Review each side with `rgr security-audit`; do not run a
-repair or rebuild only because an extractor or permission advisory remains. Ragmir also interprets
-existing v2.19 snapshots from their stored health fields, so an older snapshot that marked an
-advisory as `ready=false` can still be compared after upgrading.
+If results still differ after Git is current, verify the same reviewed source contract and Ragmir
+version. Use `rgr team snapshot` and `rgr team compare` only for exact diagnosis or a non-Git
+authority. Never share an actively written `.ragmir/storage/` directory.
 
 ## Search stops after updating Ragmir
 

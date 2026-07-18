@@ -60,11 +60,10 @@ pnpm exec rgr research "Which requirements constrain the billing export?" --comp
 
 The folder may contain PDF roadmaps, XLSX story lists, and DOCX architecture notes. Preview before ingestion, exclude unrelated folders, and verify the cited source date before implementing a feature. Ragmir indexes the local synchronized copy and does not authenticate to Drive or provide cloud synchronization.
 
-For a team, synchronize the same source-of-truth folder on every workstation and keep the Ragmir
-version, configuration, embedding provider, and model aligned. Each developer builds a local index.
-Sync before `rgr ingest`, then exchange an authorized metadata-only snapshot with `rgr team
-snapshot` and use `rgr team compare` to identify exact configuration and file drift. Confirm the
-declared Drive revision before resolving either side; Ragmir never chooses the authoritative copy.
+For a non-Git shared folder, synchronize the same source of truth on every workstation and keep the
+Ragmir version, source contract, embedding provider, and model aligned. Each developer builds a
+local index. Snapshots remain available when an authorized team needs an exact metadata-only drift
+comparison. For a Git-backed repository, use `rgr team sync` instead.
 
 The expected flow is `feature request -> Ragmir compares matching requirements across local files -> coding agent orders dependencies and acceptance criteria -> code and tests remain traceable to the sources`.
 

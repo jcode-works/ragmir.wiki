@@ -11,6 +11,7 @@
 - [[Offline Chat]]
 - [[Offline TTS]]
 - [[Troubleshooting]]
+- [[Licensing]]
 
 **Project**
 
@@ -18,3 +19,4 @@
 - [npm](https://www.npmjs.com/package/@jcode.labs/ragmir)
 - [Repository](https://github.com/jcode-works/jcode-ragmir)
 - [Releases](https://github.com/jcode-works/jcode-ragmir/releases)
+- [Commercial licensing](https://github.com/jcode-works/jcode-ragmir/blob/main/COMMERCIAL-LICENSE.md)

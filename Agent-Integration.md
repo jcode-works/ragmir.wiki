@@ -72,37 +72,51 @@ and LanceDB calls that cannot receive an `AbortSignal` directly are checked imme
 after the call. Ragmir does not open an HTTP port, so a network-facing host owns its authentication
 and authorization boundary.
 
-## Teams and synchronized sources
+## Team knowledge bases
 
-Use Git, Drive, or the team's existing file workflow to synchronize one source-of-truth folder,
-then let each developer ingest locally. Version stable directory or glob contracts instead of a
-generated enumeration of files present on one workstation.
+Ragmir keeps one private local index per developer. For a Git-backed team, check out the branch the
+team declared authoritative, configure its upstream once, then use one command:
 
 ```bash
-rgr team snapshot --label alice --output .ragmir/team/alice.json
-rgr team compare .ragmir/team/alice.json --local-label christophe
+rgr team sync
 ```
 
-The snapshot contains relative paths, checksums, readiness, version, and index settings, never source
-text or an absolute project path. The comparison names configuration drift plus local-only,
-peer-only, and changed files and provides ordered actions. It does not choose which copy is correct:
-confirm the declared Git commit, Drive revision, or shared folder, synchronize sources, ingest, and
-compare fresh snapshots until `status=synchronized`.
+The command fetches only that upstream branch, compares Git history, and fast-forwards the checked
+out branch only when the worktree is clean, the local branch has no unpublished commit, and history
+has not diverged. It then runs incremental ingestion and reports `current`, `updated`, or one clear
+action. It never stashes, resets, rebases, creates a merge commit, deletes the active index, or
+chooses another branch.
 
-Operational readiness and security advisories are separate. A comparison can report
-`status=synchronized` together with local or peer advisory counts when the indexed bytes and
-operational configuration match but one workstation still needs `rgr security-audit`. Existing
-v2.19 snapshots remain compatible; Ragmir derives their operational state from stored corpus and
-health fields without changing the snapshot schema.
+The normal loop is three steps: a developer opens a merge request, the team reviews and merges it
+into the declared upstream, then other developers run `rgr team sync`. Use `--no-pull` to fetch and
+compare while keeping branch updates manual, `--check` to preview without changing the worktree or
+index, `--no-fetch` for an explicitly offline run, `--strict` in CI, and `--json` for automation.
+A dirty, ahead, diverged, detached, or untracked branch is never rewritten. Fetch or ingestion
+failure keeps the last valid local index available.
 
-Treat snapshots as sensitive metadata and share them only with teammates authorized for the corpus.
-Use `sourceFingerprintMode: "strict"` when a sync tool can preserve metadata while replacing
-content. Synchronize source files, not an actively written `.ragmir/storage/` directory.
+The ignored `.ragmir/config.json` remains local. If every workstation needs the same source
+contract, version a reviewed template and apply it during setup. Never synchronize an actively
+written `.ragmir/storage/` directory.
 
-The bundled Ragmir skill instructs an agent to warn the user in the user's language when a supplied
-peer snapshot differs, summarize the exact drift, and avoid silently overwriting either side.
-When only security advisories remain, it reports them as non-blocking follow-ups instead of asking
-the user to choose an authority or rebuild a healthy index.
+### Advanced drift diagnostics
+
+Snapshots remain available for a non-Git authority such as Drive, or for exact configuration and
+per-file comparison. They are not part of the normal Git workflow:
+
+```bash
+rgr team snapshot --label local --output .ragmir/team/local.json
+rgr team compare .ragmir/team/local.json --local-label peer
+```
+
+The snapshot contains relative paths, checksums, readiness, version, and index settings, never
+source text or an absolute project path. Treat it as sensitive metadata. The comparison identifies
+configuration drift, local-only files, peer-only files, changed files, and ordered repair actions.
+Use the declared non-Git authority to choose a side. Existing v2.19 snapshots remain compatible.
+
+An agent should run `rgr team sync --json` before relying on a Git-backed shared knowledge base.
+When synchronization is blocked, it should warn the user, present the first recommended action, and
+state when the last valid index may be older than upstream. It must never stash, reset, rebase, or
+overwrite source files.
 
 ## Monorepos
 

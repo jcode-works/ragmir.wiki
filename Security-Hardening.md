@@ -29,10 +29,10 @@ rgr security-audit --strict
 
 Run the strict audit before using a sensitive corpus. Keep the repository and `.ragmir/` on encrypted storage when at-rest protection matters, and use one checkout per trust boundary.
 
-Treat a team file-sync service as a separate trust boundary. Ragmir has no built-in cloud sync and
-does not upload the corpus, but Google Drive or another synchronization tool follows its own access
-and retention policy. Synchronize source files, not an actively written `.ragmir/storage/`
-directory.
+Treat Git hosting or a team file-sync service as a separate trust boundary. `rgr team sync` fetches
+only the configured current-branch upstream, uses fast-forward only, and never uploads the corpus
+or `.ragmir/` state. A Drive client or another synchronization tool follows its own access and
+retention policy. Synchronize source files, never an actively written `.ragmir/storage/` directory.
 
 ## Network boundaries
 
