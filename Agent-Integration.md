@@ -85,12 +85,20 @@ peer-only, and changed files and provides ordered actions. It does not choose wh
 confirm the declared Git commit, Drive revision, or shared folder, synchronize sources, ingest, and
 compare fresh snapshots until `status=synchronized`.
 
+Operational readiness and security advisories are separate. A comparison can report
+`status=synchronized` together with local or peer advisory counts when the indexed bytes and
+operational configuration match but one workstation still needs `rgr security-audit`. Existing
+snapshots written by Ragmir 2.19.0 through 2.19.2 remain compatible; Ragmir derives their
+operational state from stored corpus and health fields without changing the snapshot schema.
+
 Treat snapshots as sensitive metadata and share them only with teammates authorized for the corpus.
 Use `sourceFingerprintMode: "strict"` when a sync tool can preserve metadata while replacing
 content. Synchronize source files, not an actively written `.ragmir/storage/` directory.
 
 The bundled Ragmir skill instructs an agent to warn the user in the user's language when a supplied
 peer snapshot differs, summarize the exact drift, and avoid silently overwriting either side.
+When only security advisories remain, it reports them as non-blocking follow-ups instead of asking
+the user to choose an authority or rebuild a healthy index.
 
 ## Monorepos
 

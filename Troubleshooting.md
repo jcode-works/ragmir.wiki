@@ -60,6 +60,12 @@ version and configuration drift plus local-only, peer-only, and changed files. C
 Git commit, Drive revision, or shared folder before choosing a side, then synchronize, ingest, and
 compare fresh snapshots. Do not share an actively written `.ragmir/storage/` directory.
 
+If the comparison reports `status=synchronized` together with security advisories, the indexed
+bytes and operational configuration match. Review each side with `rgr security-audit`; do not run a
+repair or rebuild only because an extractor or permission advisory remains. Ragmir also interprets
+2.19.0 through 2.19.2 snapshots from their stored health fields, so an older snapshot that marked an
+advisory as `ready=false` can still be compared after upgrading.
+
 ## Search stops after updating Ragmir
 
 Run `rgr upgrade --check`, then `rgr upgrade`. The new runtime refuses an incompatible index instead

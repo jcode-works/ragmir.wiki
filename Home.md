@@ -88,7 +88,9 @@ Teams use Git, Drive, or their existing file workflow to synchronize one source 
 build one local index per developer. `rgr team snapshot` exports authorized metadata without source
 text or absolute project paths. `rgr team compare` names version, configuration, local-only,
 peer-only, and changed-file drift, then gives ordered repair steps. Ragmir never guesses which copy
-is authoritative.
+is authoritative. Matching operational indexes remain synchronized when a privacy advisory still
+needs separate review. Existing snapshots written by Ragmir 2.19.0 through 2.19.2 remain comparable
+after an upgrade; their operational readiness is derived from stored corpus and health metadata.
 
 After updating Ragmir, run `rgr upgrade --check`, then `rgr upgrade` when required. Any incompatible
 replacement is built and validated separately before atomic activation; the previous valid index is
