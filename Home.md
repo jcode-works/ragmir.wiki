@@ -80,13 +80,19 @@ flowchart LR
     A["Shared source folder"] --> B["Versioned source contract"]
     B --> C["Local ingest per developer"]
     C --> D["Ready index"]
-    D --> E["Compare corpus fingerprint"]
+    D --> E["Export team snapshot"]
+    E --> F["Compare and resolve exact drift"]
 ```
 
 Teams use Git, Drive, or their existing file workflow to synchronize one source of truth, then
-build one local index per developer. Align the Ragmir version, configuration, embedding provider,
-and model. When both indexes are ready with no missing or stale files, matching
-`corpusFingerprint` values from `rgr status --json` confirm identical indexed paths and bytes.
+build one local index per developer. `rgr team snapshot` exports authorized metadata without source
+text or absolute project paths. `rgr team compare` names version, configuration, local-only,
+peer-only, and changed-file drift, then gives ordered repair steps. Ragmir never guesses which copy
+is authoritative.
+
+After updating Ragmir, run `rgr upgrade --check`, then `rgr upgrade` when required. Any incompatible
+replacement is built and validated separately before atomic activation; the previous valid index is
+never deleted first.
 
 ## Guides
 

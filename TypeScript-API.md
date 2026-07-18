@@ -91,10 +91,16 @@ Ragmir targets a stateful Node.js process with a local filesystem. It does not p
 | Project and sources | `initProject`, `setupProject`, `loadConfig`, `knowledgeBaseIdentity`, `discoverKnowledgeBases`, `getKnowledgeBaseContext`, `getKnowledgeBaseSourceCatalog`, `listSourceEntries`, `addSourceEntries` |
 | Index and retrieve | `ingest`, `getIngestionProgress`, `audit`, `previewChunks`, `search`, `ask`, `research`, `expandCitation`, `compactSearchResults`, `compactResearchReport`, `evaluateGoldenQueries` |
 | Operations | `doctor`, `securityAudit`, `ingestionLimits`, `accessLogUsageReport`, `destroyIndex`, `redactText`, `routePrompt` |
+| Team and upgrades | `createTeamSnapshot`, `writeTeamSnapshot`, `readTeamSnapshot`, `compareTeamSnapshots`, `inspectUpgrade`, `upgradeProject` |
 | Optional local capabilities | `enableSemanticEmbeddings`, `pullEmbeddingModel`, `clearTransformersCache`, `inspectPdfOcr`, `configurePdfOcr`, `extractPdfPage` |
 | Integrations | `createMcpServer`, `connectMcpServer`, `serveMcp`, `installAgentSkills`, `installSkill`, `inspectAgentIntegration`, `parseAgentTargets`, `rgrCommand` |
 
 Core exports named option and result types for every public signature, including `RagmirClientOptions`, `OperationOptions`, `RagmirErrorCode`, `IngestOptions`, `IngestResult`, `IngestionProgress`, `IngestionFileStage`, `IngestionRunMode`, `IngestionRunStatus`, `SearchOptions`, `EnableSemanticEmbeddingsResult`, `PullEmbeddingModelResult`, and `RedactionCount`.
+
+`createTeamSnapshot` and its file helpers expose the same metadata-only team workflow as the CLI.
+`inspectUpgrade` previews compatibility; `upgradeProject` refreshes helpers and safely ingests or
+rebuilds before the new runtime accepts retrieval. A long-running host can keep its already loaded
+runtime serving until the result reports `status: "current"` and `ready: true`.
 
 ## Local Chat
 

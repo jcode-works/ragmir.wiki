@@ -62,9 +62,9 @@ The folder may contain PDF roadmaps, XLSX story lists, and DOCX architecture not
 
 For a team, synchronize the same source-of-truth folder on every workstation and keep the Ragmir
 version, configuration, embedding provider, and model aligned. Each developer builds a local index.
-Sync before `rgr ingest`, run `rgr audit`, then compare `corpusFingerprint` from
-`rgr status --json`. Matching values confirm the same indexed paths and source bytes only when both
-indexes are ready with no missing or stale files.
+Sync before `rgr ingest`, then exchange an authorized metadata-only snapshot with `rgr team
+snapshot` and use `rgr team compare` to identify exact configuration and file drift. Confirm the
+declared Drive revision before resolving either side; Ragmir never chooses the authoritative copy.
 
 The expected flow is `feature request -> Ragmir compares matching requirements across local files -> coding agent orders dependencies and acceptance criteria -> code and tests remain traceable to the sources`.
 

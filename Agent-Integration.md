@@ -72,14 +72,25 @@ and authorization boundary.
 
 Use Git, Drive, or the team's existing file workflow to synchronize one source-of-truth folder,
 then let each developer ingest locally. Version stable directory or glob contracts instead of a
-generated enumeration of files present on one workstation. Keep the Ragmir version, configuration,
-embedding provider, and model aligned.
+generated enumeration of files present on one workstation.
 
-Sync before `rgr ingest`, run `rgr audit`, then compare `corpusFingerprint` from
-`rgr status --json`, `status()`, or `ragmir_status`. Matching values confirm the same indexed
-relative paths and source bytes only when both reports are ready with no missing or stale files.
-Use `sourceFingerprintMode: "strict"` when a sync tool can preserve file metadata while replacing
+```bash
+rgr team snapshot --label alice --output .ragmir/team/alice.json
+rgr team compare .ragmir/team/alice.json --local-label christophe
+```
+
+The snapshot contains relative paths, checksums, readiness, version, and index settings, never source
+text or an absolute project path. The comparison names configuration drift plus local-only,
+peer-only, and changed files and provides ordered actions. It does not choose which copy is correct:
+confirm the declared Git commit, Drive revision, or shared folder, synchronize sources, ingest, and
+compare fresh snapshots until `status=synchronized`.
+
+Treat snapshots as sensitive metadata and share them only with teammates authorized for the corpus.
+Use `sourceFingerprintMode: "strict"` when a sync tool can preserve metadata while replacing
 content. Synchronize source files, not an actively written `.ragmir/storage/` directory.
+
+The bundled Ragmir skill instructs an agent to warn the user in the user's language when a supplied
+peer snapshot differs, summarize the exact drift, and avoid silently overwriting either side.
 
 ## Monorepos
 

@@ -17,6 +17,8 @@ Run `rgr` in the repository that owns the knowledge base. `rgr --help` and `rgr 
 | `audit [--unsupported]` | Compare files with the index and report skipped content |
 | `bases` | List root and nested monorepo knowledge bases |
 | `status` | Show configuration, indexed chunks, and the latest ingestion progress |
+| `team snapshot`, `team compare` | Export and compare privacy-bounded team metadata |
+| `upgrade [--check]` | Inspect compatibility or safely rebuild and refresh managed helpers |
 | `security-audit [--strict]` | Check privacy and local-state posture |
 
 ## Sources and retrieval
@@ -58,6 +60,30 @@ active until the replacement table and manifest pass row-count, checksum, and du
 validation. Re-run the same command to resume an interrupted staged rebuild. Older generated tables
 remain available for searches that already opened them; `rgr destroy-index --yes` removes all
 generated index storage.
+
+## Team synchronization
+
+```bash
+rgr team snapshot --label alice --output .ragmir/team/alice.json
+rgr team compare .ragmir/team/alice.json --local-label christophe
+```
+
+Snapshots contain relative paths, checksums, readiness, version, and index settings, never source
+text or absolute project paths. `team compare` reports exact configuration and file drift plus
+ordered actions. `--json` returns the complete diff; `--strict` exits with code 1 unless both ready
+indexes are synchronized. The command never changes source files or chooses an authority.
+
+## Safe upgrades
+
+```bash
+rgr upgrade --check
+rgr upgrade
+```
+
+The check reports `current`, `index-required`, `rebuild-required`, or `repair-required`. The upgrade
+refreshes managed helpers and stages any required replacement in an isolated generation. Only a
+validated replacement activates, so failed or interrupted rebuilds leave the previous valid index
+untouched and can resume. Older configs receive current safe defaults.
 
 ## Optional local features
 

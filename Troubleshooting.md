@@ -18,7 +18,8 @@ Run `rgr setup`. It creates `.ragmir/config.json`, local ignore rules, and optio
 
 ## Empty or stale index
 
-Check `rgr sources list`, run `rgr ingest`, then use `rgr audit` to compare files with the index. Use `rgr ingest --rebuild` after changing the embedding provider, model, or chunking.
+Check `rgr sources list`, run `rgr ingest`, then use `rgr audit` to compare files with the index. Use
+`rgr upgrade` after a package update or when an incompatible indexing policy requires a safe rebuild.
 
 ## Ingestion was interrupted
 
@@ -53,11 +54,19 @@ Confirm coverage with `rgr audit`. Try a more specific query, `--context-radius 
 
 ## Team members get different results
 
-Confirm the shared source folder finished synchronizing, then compare the Ragmir version,
-configuration, embedding provider, model, and `rgr sources list` output. Run `rgr ingest` and
-`rgr audit`, then compare `corpusFingerprint` from `rgr status --json`. Matching values confirm the
-same indexed paths and bytes only when both reports have `ready=true` and no missing or stale files.
-Do not share an actively written `.ragmir/storage/` directory.
+Export `rgr team snapshot --label alice --output .ragmir/team/alice.json` on one workstation, then
+run `rgr team compare .ragmir/team/alice.json --local-label christophe` on the other. The report names
+version and configuration drift plus local-only, peer-only, and changed files. Confirm the declared
+Git commit, Drive revision, or shared folder before choosing a side, then synchronize, ingest, and
+compare fresh snapshots. Do not share an actively written `.ragmir/storage/` directory.
+
+## Search stops after updating Ragmir
+
+Run `rgr upgrade --check`, then `rgr upgrade`. The new runtime refuses an incompatible index instead
+of reading an untrusted layout. A required replacement is built in an isolated generation and only
+activates after validation; the previous valid index is never deleted first. Rerun the command after
+an interruption to resume. For a long-running host, keep the already loaded runtime serving, then
+restart or cut over after the upgrade reports `status=current` and `ready=true`.
 
 ## Strict audit fails
 

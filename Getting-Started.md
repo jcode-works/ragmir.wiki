@@ -74,7 +74,16 @@ pnpm exec rgr security-audit
 - `audit --unsupported` compares configured sources with the index and reports skipped files.
 - `security-audit` checks ignored state, redaction, retrieval bounds, and other local controls.
 
-Run `pnpm exec rgr ingest --rebuild` after changing the embedding provider, embedding model, or chunking fields. Ordinary source edits only need incremental `ingest`.
+After updating the package, check compatibility before retrieval with the new runtime:
+
+```bash
+pnpm exec rgr upgrade --check
+pnpm exec rgr upgrade
+```
+
+The second command only rebuilds when required. It writes an incompatible replacement to a separate
+generation, validates it, and activates it atomically without deleting the current valid index
+first. Ordinary source edits only need incremental `ingest`.
 
 ## Supported content
 

@@ -32,15 +32,15 @@ Ragmir reads `.ragmir/config.json` from the current directory or an ancestor. St
 | `workloadLimits` | Bounded defaults | Tune active work, queue length, and queue deadlines only after benchmarking |
 | `includeExtensions` | `[]` | Add safe custom text extensions |
 
-Changing an embedding provider, model, or chunking field requires `rgr ingest --rebuild`.
+Changing an embedding provider, model, or chunking field requires a rebuild. After a package update,
+use `rgr upgrade` so Ragmir stages that rebuild without deleting the active index first.
 
 ## Stable team source configuration
 
 Prefer stable directories and globs over a tracked configuration regenerated from whichever files
-exist on one machine. After synchronization, ingest locally and compare `corpusFingerprint` from
-`rgr status --json`. Matching values prove identical indexed relative paths and source bytes only
-when both indexes are ready and report no missing or stale files. Keep version, configuration,
-embedding provider, and model aligned separately.
+exist on one machine. After synchronization, ingest locally, export a metadata-only snapshot with
+`rgr team snapshot`, and inspect exact version, configuration, local-only, peer-only, and changed-file
+drift with `rgr team compare`. The lower-level `corpusFingerprint` remains a quick equality signal.
 
 ## Semantic retrieval
 
