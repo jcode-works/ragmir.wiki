@@ -68,6 +68,10 @@ activates after validation; the previous valid index is never deleted first. Rer
 an interruption to resume. For a long-running host, keep the already loaded runtime serving, then
 restart or cut over after the upgrade reports `status=current` and `ready=true`.
 
+`privacyCompliant=false` and `advisory=...` can accompany `status=current`. Retrieval is compatible,
+but a separate local control needs review. Run `rgr security-audit` instead of deleting a healthy
+index.
+
 ## Strict audit fails
 
 Run `rgr security-audit --strict`. It reports the exact local control that conflicts with strict mode, including ignored state, redaction, MCP bounds, and external extractors.

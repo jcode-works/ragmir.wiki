@@ -83,7 +83,9 @@ rgr upgrade
 The check reports `current`, `index-required`, `rebuild-required`, or `repair-required`. The upgrade
 refreshes managed helpers and stages any required replacement in an isolated generation. Only a
 validated replacement activates, so failed or interrupted rebuilds leave the previous valid index
-untouched and can resume. Older configs receive current safe defaults.
+untouched and can resume. Older configs receive current safe defaults. `ready` covers upgrade and
+retrieval continuity; `privacyCompliant` and `advisory` report independent security follow-ups.
+Address advisories with `rgr security-audit` instead of rebuilding a healthy index.
 
 ## Optional local features
 

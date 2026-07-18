@@ -100,7 +100,8 @@ Core exports named option and result types for every public signature, including
 `createTeamSnapshot` and its file helpers expose the same metadata-only team workflow as the CLI.
 `inspectUpgrade` previews compatibility; `upgradeProject` refreshes helpers and safely ingests or
 rebuilds before the new runtime accepts retrieval. A long-running host can keep its already loaded
-runtime serving until the result reports `status: "current"` and `ready: true`.
+runtime serving until the result reports `status: "current"` and `ready: true`. The result keeps
+independent privacy follow-ups in `privacyCompliant` and `advisories`.
 
 ## Local Chat
 

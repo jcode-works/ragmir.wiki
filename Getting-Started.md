@@ -83,7 +83,8 @@ pnpm exec rgr upgrade
 
 The second command only rebuilds when required. It writes an incompatible replacement to a separate
 generation, validates it, and activates it atomically without deleting the current valid index
-first. Ordinary source edits only need incremental `ingest`.
+first. Ordinary source edits only need incremental `ingest`. A `current` result can still include a
+non-blocking privacy advisory; inspect it with `rgr security-audit` without deleting the index.
 
 ## Supported content
 

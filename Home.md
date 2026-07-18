@@ -92,7 +92,8 @@ is authoritative.
 
 After updating Ragmir, run `rgr upgrade --check`, then `rgr upgrade` when required. Any incompatible
 replacement is built and validated separately before atomic activation; the previous valid index is
-never deleted first.
+never deleted first. Privacy warnings remain visible as non-blocking advisories and do not mislabel
+an operational index as needing repair.
 
 ## Guides
 
