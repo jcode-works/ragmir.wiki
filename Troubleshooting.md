@@ -61,8 +61,8 @@ merge-request workflow. A fetch failure keeps the last valid index and marks ups
 unverified. Use `--no-pull` when branch updates must remain manual.
 
 If results still differ after Git is current, verify the same reviewed source contract and Ragmir
-version. Use `rgr team snapshot` and `rgr team compare` only for exact diagnosis or a non-Git
-authority. Never share an actively written `.ragmir/storage/` directory.
+version. Do not start with snapshots: use `rgr team snapshot` and `rgr team compare` only for exact
+diagnosis or a non-Git authority. Never share an actively written `.ragmir/storage/` directory.
 
 ## Search stops after updating Ragmir
 

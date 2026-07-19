@@ -32,7 +32,7 @@ rgr install-agent --agents codex,claude
 
 Project scope is the default. `--mode copy` is a fallback for filesystems that cannot follow symlinks. Ragmir refuses to overwrite unmanaged same-name skills unless `--force` is explicitly selected.
 
-## MCP workflow
+## Use Ragmir through MCP
 
 Read `ragmir://context` first when the client supports resources. It identifies the active knowledge base, readiness, freshness, source coverage, and available operations.
 
@@ -53,6 +53,9 @@ The server also exposes `ragmir_evaluate` for local golden-query checks and `rag
 
 `ragmir_ask` returns cited evidence, not a model-generated answer. A hosted consumer receives the passages it requests, so use a local consumer when that handoff is not acceptable.
 
+<details>
+<summary>Advanced: MCP safety annotations and server lifecycle</summary>
+
 Every tool advertises non-destructive behavior. Search, ask, research, and evaluation conservatively
 advertise open-world behavior because explicitly enabled semantic models may download public
 weights. The prompt router, security audit, and usage report also advertise read-only, idempotent
@@ -72,36 +75,61 @@ and LanceDB calls that cannot receive an `AbortSignal` directly are checked imme
 after the call. Ragmir does not open an HTTP port, so a network-facing host owns its authentication
 and authorization boundary.
 
+</details>
+
 ## Team knowledge bases
 
-Ragmir keeps one private local index per developer. For a Git-backed team, check out the branch the
-team declared authoritative, configure its upstream once, then use one command:
+Ragmir keeps one private local index per developer. For a Git-backed team, the current branch
+upstream is the only declared authority. Configure it once, then use one command:
 
 ```bash
 rgr team sync
 ```
 
-The command fetches only that upstream branch, compares Git history, and fast-forwards the checked
-out branch only when the worktree is clean, the local branch has no unpublished commit, and history
-has not diverged. It then runs incremental ingestion and reports `current`, `updated`, or one clear
-action. It never stashes, resets, rebases, creates a merge commit, deletes the active index, or
-chooses another branch.
+### The everyday workflow
 
-The normal loop is three steps: a developer opens a merge request, the team reviews and merges it
-into the declared upstream, then other developers run `rgr team sync`. Use `--no-pull` to fetch and
-compare while keeping branch updates manual, `--check` to preview without changing the worktree or
-index, `--no-fetch` for an explicitly offline run, `--strict` in CI, and `--json` for automation.
-A dirty, ahead, diverged, detached, or untracked branch is never rewritten. Fetch or ingestion
-failure keeps the last valid local index available.
+```mermaid
+flowchart LR
+    A["Push a reviewable change"] --> B["Merge to the declared upstream"]
+    B --> C["rgr team sync"]
+    C --> D["Safe fast-forward, if possible"]
+    D --> E["Incremental local ingest"]
+    E --> F["Ready private index"]
+```
+
+1. A developer opens or updates a pull request (or merge request).
+2. The team reviews and merges it into the declared upstream.
+3. Other developers run `rgr team sync` to update sources and private local evidence together.
+
+Git already shows what changed and needs review. Ragmir does not add labels, snapshots, or another
+source of truth to this normal path. The command reports `current`, `updated`, or one clear action.
+It fetches only the declared upstream and fast-forwards only a clean non-divergent branch with no
+unpublished commits. It never stashes, resets, rebases, creates a merge commit, chooses another
+branch, or deletes the active index.
+
+| Need | Command |
+| --- | --- |
+| Normal update | `rgr team sync` |
+| Keep branch updates manual | `rgr team sync --no-pull` |
+| Preview only | `rgr team sync --check` |
+| Work offline | `rgr team sync --no-fetch` |
+| Enforce in automation | `rgr team sync --strict --json` |
+
+A dirty, ahead, diverged, detached, untracked, or no-upstream branch is never rewritten. Fetch or
+ingestion failure keeps the last valid local index available. Resolve the Git state through the
+normal pull-request or merge-request workflow, then run the same command again.
 
 The ignored `.ragmir/config.json` remains local. If every workstation needs the same source
 contract, version a reviewed template and apply it during setup. Never synchronize an actively
 written `.ragmir/storage/` directory.
 
-### Advanced drift diagnostics
+### Exact drift is an advanced diagnosis
 
-Snapshots remain available for a non-Git authority such as Drive, or for exact configuration and
-per-file comparison. They are not part of the normal Git workflow:
+Snapshots are for a non-Git authority, such as Drive, or a specific configuration and per-file
+comparison. They are not part of the normal Git workflow:
+
+<details>
+<summary>Compare two authorized snapshots without sharing source text</summary>
 
 ```bash
 rgr team snapshot --label local --output .ragmir/team/local.json
@@ -112,6 +140,8 @@ The snapshot contains relative paths, checksums, readiness, version, and index s
 source text or an absolute project path. Treat it as sensitive metadata. The comparison identifies
 configuration drift, local-only files, peer-only files, changed files, and ordered repair actions.
 Use the declared non-Git authority to choose a side. Existing v2.19 snapshots remain compatible.
+
+</details>
 
 An agent should run `rgr team sync --json` before relying on a Git-backed shared knowledge base.
 When synchronization is blocked, it should warn the user, present the first recommended action, and

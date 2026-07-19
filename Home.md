@@ -130,12 +130,17 @@ flowchart LR
     D --> E["Ready private index"]
 ```
 
-Git-backed teams keep one private index per developer and run `rgr team sync` after reviewed changes
-land in the declared upstream. Ragmir fetches only that upstream, fast-forwards only a clean branch
-with no local-only commits or divergence, then reindexes changed sources incrementally. Dirty,
-ahead, diverged, detached, offline, and no-upstream states never rewrite history and return one
-action. Use `--no-pull` to keep branch updates manual or `--check` to preview. Advanced snapshots
-remain available for non-Git sources or exact drift analysis, including existing v2.19 snapshots.
+Git-backed teams keep one private index per developer. The current branch upstream is the only
+declared authority, so Git handles review and Ragmir keeps private evidence fresh:
+
+1. Open and review a pull request (or merge request).
+2. Merge it into the declared upstream.
+3. Run `rgr team sync` on each workstation that needs fresh evidence.
+
+Ragmir fast-forwards only a clean non-divergent branch and reindexes changed sources incrementally.
+Otherwise it leaves history and the valid index alone, then returns one action. Use `--no-pull` to
+keep branch updates manual or `--check` to preview. Snapshots are an advanced fallback for non-Git
+sources or exact drift analysis, including existing v2.19 snapshots.
 
 After updating Ragmir, run `rgr upgrade --check`, then `rgr upgrade` when required. Any incompatible
 replacement is built and validated separately before atomic activation; the previous valid index is

@@ -138,6 +138,20 @@ generation, validates it, and activates it atomically without deleting the curre
 first. Ordinary source edits only need incremental `ingest`. A `current` result can still include a
 non-blocking privacy advisory; inspect it with `rgr security-audit` without deleting the index.
 
+## 7. Sync a Git-backed team
+
+After a reviewed change merges into the current branch upstream, each developer can refresh source
+and index in one step:
+
+```bash
+pnpm exec rgr team sync
+```
+
+The command fast-forwards only a clean non-divergent branch, then ingests changed sources. It never
+stashes, resets, rebases, or deletes the valid index. Use `--no-pull` when branch updates must stay
+manual, and `--check` to preview. Snapshots are only for a non-Git authority or exact drift
+diagnosis. See [[Agent Integration]] for the full workflow.
+
 ## Supported content
 
 Ragmir handles common project and knowledge-base material:

@@ -48,9 +48,9 @@ the current manifest under `.ragmir/storage/`. Starting `rgr ingest` again resum
 interrupted run. Files already committed to the index are not parsed or embedded again; pending,
 failed, or changed files are retried.
 
-Every inventory pass recalculates each file's SHA-256, so a sync tool cannot hide a content change
-by preserving file size and modification time. A committed batch atomically replaces the changed
-source's chunks.
+Fast inventory reuses a private SHA-256 only while file identity and high-resolution metadata still
+match, with periodic full verification. Set `sourceFingerprintMode: "strict"` to recalculate every
+hash. A committed batch atomically replaces the changed source's chunks.
 
 `rgr status --json` reports `runId`, `status`, `mode`, `resumed`, `batchSize`, `lastActivityAt`, the
 indexed chunk count, and file counts for `pending`, `parsed`, `embedded`, `indexed`, and `error`
@@ -68,16 +68,29 @@ generated index storage.
 rgr team sync
 ```
 
-`team sync` fetches only the current branch upstream, fast-forwards only a clean branch with no
-local-only commits or divergence, then runs incremental ingestion. Git authentication is
-non-interactive and each command is bounded. Dirty, ahead, diverged, detached, no-upstream, fetch,
-and ingestion failures never rewrite history or delete the last valid index.
+Run this after reviewed source changes merge into the current branch upstream. That upstream is the
+declared authority, and Git remains the place where the team reviews differences. `team sync`
+fetches only that branch, fast-forwards only a clean non-divergent history with no local-only
+commits, then ingests changed sources incrementally. Git authentication is non-interactive and each
+command is bounded.
 
-Use `--no-pull` to fetch and compare without updating the branch, `--no-fetch` for an explicitly
-offline run, `--check` to inspect without changing Git or the index, `--strict` to return exit code 1
-when synchronization needs action, `--json` for typed output, and `--timeout-ms` to bound Git work.
+| Result | Meaning |
+| --- | --- |
+| `current` | The checked-out sources and private local index already match upstream. |
+| `updated` | A safe fast-forward and incremental ingest completed. |
+| Needs action | Git history and the active index were preserved; follow the one recommended action. |
 
-Snapshots are an advanced fallback for non-Git sources or exact drift investigation:
+A dirty, ahead, diverged, detached, no-upstream, fetch, or ingestion failure never rewrites history
+or deletes the last valid index. Use `--no-pull` to fetch and compare without updating the branch,
+`--no-fetch` for an explicitly offline run, `--check` to inspect without changing Git or the index,
+`--strict` to return exit code 1 when synchronization needs action, `--json` for typed output, and
+`--timeout-ms` to bound Git work.
+
+<details>
+<summary>Advanced: exact drift or a non-Git authority</summary>
+
+Snapshots are not part of the normal Git workflow. Use them for a non-Git authority or a specific
+per-file comparison:
 
 ```bash
 rgr team snapshot --label local --output .ragmir/team/local.json
@@ -86,6 +99,8 @@ rgr team compare .ragmir/team/local.json --local-label peer
 
 Snapshots contain relative paths, checksums, readiness, version, and index settings, never source
 text or absolute project paths. Existing v2.19 snapshots remain compatible.
+
+</details>
 
 ## Safe upgrades
 
