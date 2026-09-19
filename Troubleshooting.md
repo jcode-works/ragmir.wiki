@@ -9,36 +9,41 @@ rgr audit --unsupported
 rgr security-audit
 ```
 
-The first command reads the last successful manifest health snapshot. Use `--deep` only when a
-live O(corpus) inventory and executable security probes are needed. `rgr audit` is also O(corpus).
+The first command reads the last successful manifest health snapshot. Use `--deep` only when you
+need a live O(corpus) inventory and executable security probes. `rgr audit` is also O(corpus).
 
-## Project not initialized
+## The project is not initialized
 
 Run `rgr setup`. It creates `.ragmir/config.json`, local ignore rules, and optional agent helpers.
 
-## Empty or stale index
+## No files or stale files are indexed
 
-Check `rgr sources list`, run `rgr ingest`, then use `rgr audit` to compare files with the index. Use
-`rgr upgrade` after a package update or when an incompatible indexing policy requires a safe rebuild.
+Check `sources` with `rgr sources list`, then run `rgr ingest`. Use `rgr audit` to compare supported files with the index. Use `rgr ingest --rebuild` after changing embedding provider, model, or chunking.
 
 ## Ingestion was interrupted
 
 Run `rgr status --json`, then start `rgr ingest` again. A compatible run resumes from its last
 committed file batch. Files in `parsed` or `embedded` state without a committed index write are
-retried; files already in `indexed` state are not parsed or embedded again. A different source
-inventory or indexing policy starts a new safe run.
+retried; files already in `indexed` state are not parsed or embedded again. If source checksums or
+the indexing policy changed, Ragmir starts a new safe run instead.
 
-An interrupted `rgr ingest --rebuild` leaves the previous complete index active. Run the rebuild
-again to continue its isolated generation. If one document keeps failing, the status output names
-the file and preserves progress for the healthy files.
+An interrupted `rgr ingest --rebuild` leaves the previous complete index active. Re-run the rebuild
+to continue its isolated generation.
 
-If durable ingestion state is invalid or inconsistent with the current configuration, Ragmir
+If the durable ingestion state is invalid or inconsistent with the current configuration, Ragmir
 ignores it and starts a new safe run. It does not resume from untrusted table names or staged
 manifest paths.
 
-## Scanned document has no text
+## The activation manifest was recovered
 
-`rgr ingest --json` reports `emptyTextFiles`. For scanned PDFs:
+If `rgr doctor` reports that the canonical activation manifest is missing or invalid, Ragmir uses
+the last validated previous generation and keeps readiness false. Run `rgr ingest --rebuild` to
+write a new canonical manifest. If both canonical and previous manifests are invalid, retrieval
+does not fall back to an unverified default table.
+
+## A PDF or image has no text
+
+`rgr ingest --json` reports `emptyTextFiles`. For scanned PDFs, run:
 
 ```bash
 rgr ocr doctor
@@ -46,42 +51,50 @@ rgr ocr setup
 rgr ingest
 ```
 
-OCR is local and opt-in. Images and legacy `.doc` files require explicitly configured local extractors.
+OCR is local and opt-in. Generated PDF OCR runs in bounded page groups and resumes from private
+content-addressed cache entries. The OCR metrics in `rgr ingest --json` and `rgr preview --json`
+report cache hits, batches, subprocesses, and duration without page text. The full preview output
+also includes extracted chunk text, so review it before sharing. Images and legacy `.doc` files
+need explicitly configured local extractors.
 
-## Weak search results
+## Search is weak
 
-Confirm coverage with `rgr audit`. Try a more specific query, `--context-radius 1`, a higher `--top-k`, or `--explain`. For semantic retrieval, run `rgr models pull --enable` and then rebuild.
-
-## Team members get different results
-
-For a Git-backed repository, start with `rgr team sync --json`. `current` and `updated` mean the
-fetched upstream and local index are aligned. Dirty, ahead, diverged, detached, and no-upstream
-states never modify the branch; follow the first recommended action through the normal Git or
-merge-request workflow. A fetch failure keeps the last valid index and marks upstream freshness as
-unverified. Use `--no-pull` when branch updates must remain manual.
-
-If results still differ after Git is current, verify the same reviewed source contract and Ragmir
-version. Do not start with snapshots: use `rgr team snapshot` and `rgr team compare` only for exact
-diagnosis or a non-Git authority. Never share an actively written `.ragmir/storage/` directory.
+First confirm source coverage with `rgr audit`. Then try a specific query, `--context-radius 1`, or a higher `--top-k`. For semantic retrieval, install optional `@huggingface/transformers`, then run `rgr models pull --enable` followed by `rgr ingest --rebuild`.
 
 ## Search stops after updating Ragmir
 
-Run `rgr upgrade --check`, then `rgr upgrade`. The new runtime refuses an incompatible index instead
-of reading an untrusted layout. A required replacement is built in an isolated generation and only
-activates after validation; the previous valid index is never deleted first. Rerun the command after
-an interruption to resume. For a long-running host, keep the already loaded runtime serving, then
-restart or cut over after the upgrade reports `status=current` and `ready=true`.
+Run `rgr upgrade --check` to see whether the active index predates the current schema or policy,
+then run `rgr upgrade`. The new runtime refuses an incompatible index rather than returning unsafe
+results, and the error points to this command. A required rebuild is written to an isolated
+generation while the previous valid index remains untouched. Only a fully validated replacement
+activates. If the process is interrupted, rerun the command to resume; do not delete
+`.ragmir/storage/` first. A long-running host can keep its already loaded runtime serving during the
+rebuild, then restart or cut over once the upgrade reports `status=current` and `ready=true`. Use
+`rgr doctor --fix` for current-config setup repairs. Retired configuration fields require
+`rgr upgrade` first.
+`advisory=...` can accompany `status=current`: retrieval is compatible,
+but a separate local security control still needs review. Run `rgr security-audit` for the exact
+follow-up instead of deleting a healthy index.
 
-`privacyCompliant=false` and `advisory=...` can accompany `status=current`. Retrieval is compatible,
-but a separate local control needs review. Run `rgr security-audit` instead of deleting a healthy
-index.
 
-## Strict audit fails
+## Old configuration is rejected
 
-Run `rgr security-audit --strict`. It reports the exact local control that conflicts with strict mode, including ignored state, redaction, MCP bounds, and external extractors.
+Run `rgr upgrade --check` then `rgr upgrade`. It backs up retired masking/profile/logging settings
+and stages the required index rebuild. Source text is now preserved. See [migration](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/migration.md).
 
-## Chat or audio is not ready
+## A security audit warning remains
 
-Run `rgr chat doctor` or `rgr audio --doctor`. Normal offline use requires the optional public models to be present already.
+`rgr security-audit --strict` exits with an error when warnings are present. Inspect the named file
+permissions, Git exclusions, or external extractor. Warnings are separate from operational readiness.
+OCR remains usable while its explicit external-process advisory is reported.
 
-Canonical source: [docs/troubleshooting.md](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/troubleshooting.md).
+## Two workstations return different results
+
+Compare source revisions, configured globs, package versions, model identity, and chunk settings.
+Update sources through your normal Git workflow, then run `rgr ingest` on each machine. Use
+`rgr audit` to check live coverage. Keep each actively written index local to its workstation.
+
+## An environment override is rejected
+
+Correct or remove the variable named in the error. Unknown JSON keys and invalid bounds are errors,
+so a typo never silently selects a different behavior.

@@ -1,169 +1,153 @@
 # TypeScript API
 
-Ragmir publishes three ESM packages for Node.js 22 or later:
-
-| Package | Use it for |
-| --- | --- |
-| `@jcode.labs/ragmir` | Index and retrieve cited project evidence |
-| `@jcode.labs/ragmir-chat` | Generate a cited answer from supplied passages with a local GGUF model |
-| `@jcode.labs/ragmir-tts` | Render reviewed text as local WAV or explicit online MP3 audio |
-
-Use the CLI or MCP server when an agent only needs evidence. Use these APIs when a Node.js process owns the workflow. All project paths resolve from `cwd` or the current working directory. With the default `local-hash` provider, Core indexes and retrieves private files locally and offline. Only passages a caller explicitly hands to an external consumer cross that boundary.
-
-## Core retrieval
-
-```ts
-import { ingest, search, type SearchOptions } from "@jcode.labs/ragmir"
-
-const cwd = process.cwd()
-await ingest({ cwd })
-
-const options: SearchOptions = { cwd, topK: 5, explain: true }
-const results = await search("Which decision changed the rollout?", options)
-```
-
-Results include `relativePath`, `citation`, `chunkIndex`, exact text, line ranges, page ranges when available, structural context, and optional score explanations.
-
-### Resumable ingestion
-
-```ts
-import { getIngestionProgress, ingest, loadConfig } from "@jcode.labs/ragmir"
-
-const cwd = process.cwd()
-await ingest({
-  cwd,
-  batchSize: 10,
-  onProgress(progress) {
-    console.log(progress.indexedFiles, progress.totalFiles)
-  },
-})
-
-const progress = await getIngestionProgress(await loadConfig(cwd))
-console.log(progress?.runId, progress?.status, progress?.resumed)
-```
-
-`IngestOptions.batchSize` defaults to 25 files. `onProgress` receives durable progress after state
-transitions. A later `ingest` call resumes a compatible interrupted run and reconciles files already
-written to the index before doing more parsing or embedding. `rebuild: true` uses an isolated table
-generation and activates it only after validation. Older generated tables remain available for
-searches that already opened them; `destroyIndex` removes all generated index storage.
+Install `@jcode.labs/ragmir` in a Node.js 22.12+ application. It publishes ESM and TypeScript declarations.
+Import from the package root. Model synthesis belongs to your application or agent.
 
 ## Persistent client
 
-Use one persistent client per project root when a stateful Node.js process performs repeated retrieval:
-
 ```ts
-import { createRagmirClient, isRagmirError } from "@jcode.labs/ragmir"
+import { createRagmirClient } from "@jcode.labs/ragmir"
 
-const controller = new AbortController()
 const ragmir = await createRagmirClient({ cwd: process.cwd() })
-
 try {
-  await ragmir.ingest({ signal: controller.signal, timeoutMs: 120_000 })
+  await ragmir.ingest({ collectMetrics: true })
   const results = await ragmir.search("release approval", {
-    topK: 5,
-    signal: controller.signal,
-    timeoutMs: 10_000,
+    topK: 3,
+    maxChunksPerDocument: 1,
+    includePaths: ["docs"],
+    explain: true,
+    signal: AbortSignal.timeout(10_000),
   })
-  console.log(results.map(({ citation }) => citation))
-} catch (error) {
-  if (isRagmirError(error)) console.error(error.code, error.retryable)
-  else throw error
+  if (results[0]) {
+    const citation = await ragmir.expandCitation(results[0].citation, {
+      contextRadius: 1,
+      expectedEvidenceId: results[0].evidence?.id,
+    })
+    console.log(citation)
+  }
+  console.log(await ragmir.status())
+  console.log(await ragmir.sources())
 } finally {
   await ragmir.close()
 }
 ```
 
-The client exposes `ingest`, `search`, `ask`, `research`, `expandCitation`, `status`, `sources`, and
-an idempotent `close`. It reuses one local LanceDB connection and waits for active operations before
-closing. Ragmir also serializes writers across local OS processes with a private heartbeat lock
-under `storageDir`; this is not a distributed lock for a shared network filesystem. Use the
-top-level functions for one-shot scripts.
+Use one client per project root in each long-running process. The client reuses a connection and
+an immutable read snapshot, detects generation replacement, drains accepted operations at shutdown,
+and releases storage and model resources. Always close it, including when an operation fails.
 
-`signal` and `timeoutMs` are available on client retrieval, ingestion, status, and source-catalog operations, and on the corresponding diagnostic and evaluation functions that may scan local state. Client failures use `RagmirError` with stable `ABORTED`, `CLIENT_CLOSED`, `INTERNAL`, `INVALID_ARGUMENT`, or `TIMEOUT` codes. Cancellation is cooperative between operation phases.
+## One-shot operations
 
-Ragmir targets a stateful Node.js process with a local filesystem. It does not provide an HTTP listener or a fixed port. A network-facing application owns authentication, authorization, rate limits, and transport security.
+```ts
+import { compactSearchResults, ingest, search, expandCitation } from "@jcode.labs/ragmir"
 
-### Main Core operations
+await ingest({ cwd: "/path/to/project" })
+const results = await search("release approval", { cwd: "/path/to/project", topK: 3 })
+console.log(compactSearchResults(results))
+if (results[0]) {
+  console.log(await expandCitation(results[0].citation, { cwd: "/path/to/project" }))
+}
+```
 
-| Area | Exports |
+`SearchOptions` includes `topK`, `maxChunksPerDocument`, `contextRadius`, `includePaths`,
+`excludePaths`, `contextPaths`, `explain`, and `vectorSearchMode: "exact"` for ANN comparisons.
+Use `CompactSearchResult` for bounded snippets or `SearchResult` for text and neighboring context.
+Score explanations describe retrieval signals, not calibrated confidence in a claim.
+
+Queries preserve their full constraints up to 20,000 UTF-16 code units. Whitespace is normalized;
+oversized input throws `INVALID_ARGUMENT` instead of silently discarding its beginning.
+With `explain: true`, `retrievalQuery`, `queryNormalized`, and `originalQueryLength` show this
+preparation. Exact compound identifiers such as `ERR_INVOICE_409` or `invoices.validateDraft`
+take precedence over less specific candidates. A non-empty result is still not proof that every
+requested condition is documented; expand the evidence and check exceptions and missing facts.
+
+Search results include `evidence`: a content ID, source checksum, index generation, indexing time,
+and knowledge-base ID when available. Pass `evidence.id` as `expectedEvidenceId` to
+`expandCitation` to reject changed indexed content with `EVIDENCE_CHANGED`. The ID stays stable
+when unchanged evidence is rebuilt and changes when its source checksum or chunk identity changes.
+It identifies indexed evidence, not the current file on disk; use `audit` or `doctor --deep` to
+check source freshness. Compact results retain this identity.
+
+For XLSX tables, full results attach the header as a separate `context` passage with its own cell
+citation, including at `contextRadius: 0`. Expansion also includes it; compact search requires
+expansion to read this context. Detection uses the first row containing at least two populated
+text cells after a blank row or sheet boundary. Headers larger than one chunk are not propagated.
+Check complex or multi-level tables in `preview`; Ragmir does not infer their semantics.
+
+`charStart` and `charEnd` address the parsed indexed text. For source-preserving text, passages map
+to the original character range and real lines. Extracted binary documents use native page, slide,
+sheet/cell, or EPUB coordinates. They are not byte offsets into a binary file.
+
+## Indexing and diagnostics
+
+| Export | Purpose |
 | --- | --- |
-| Project and sources | `initProject`, `setupProject`, `loadConfig`, `knowledgeBaseIdentity`, `discoverKnowledgeBases`, `getKnowledgeBaseContext`, `getKnowledgeBaseSourceCatalog`, `listSourceEntries`, `addSourceEntries` |
-| Index and retrieve | `ingest`, `getIngestionProgress`, `audit`, `previewChunks`, `search`, `ask`, `research`, `expandCitation`, `compactSearchResults`, `compactResearchReport`, `evaluateGoldenQueries` |
-| Operations | `doctor`, `securityAudit`, `ingestionLimits`, `accessLogUsageReport`, `destroyIndex`, `redactText`, `routePrompt` |
-| Team and upgrades | `syncTeamKnowledge`, `createTeamSnapshot`, `writeTeamSnapshot`, `readTeamSnapshot`, `compareTeamSnapshots`, `inspectUpgrade`, `upgradeProject` |
-| Optional local capabilities | `enableSemanticEmbeddings`, `pullEmbeddingModel`, `clearTransformersCache`, `inspectPdfOcr`, `configurePdfOcr`, `extractPdfPage` |
-| Integrations | `createMcpServer`, `connectMcpServer`, `serveMcp`, `installAgentSkills`, `installSkill`, `inspectAgentIntegration`, `parseAgentTargets`, `rgrCommand` |
+| `initProject(cwd?)`, `setupProject(options?)` | Initialize config and optional agent helpers. |
+| `loadConfig(cwd?)` | Resolve the nearest project config with validated limits. |
+| `ingest(options?)` | Incrementally parse and index selected files; `rebuild` stages a replacement. |
+| `previewChunks(options?)` | Inspect parsed chunks without writing the index. |
+| `audit(cwd?, options?)` | Compare live supported sources with indexed files. |
+| `doctor(cwd?, options?)` | Read cached health; use `deep: true` for live inventory and diagnostics. |
+| `getKnowledgeBaseContext(cwd?, options?)` | Read base identity, readiness, and coverage. |
+| `getKnowledgeBaseSourceCatalog(cwd?, options?)` | Read bounded source lists and complete totals. |
+| `discoverKnowledgeBases(...)` | Discover root and nested project bases. |
+| `securityAudit(cwd?, options?)` | Inspect permissions, Git exclusions, providers, and extractor authority. |
+| `inspectUpgrade(cwd?)`, `upgradeProject(options?)` | Inspect compatibility or migrate and rebuild safely. |
+| `evaluateGoldenQueries(options)` | Measure retrieval against an explicit golden-query file. |
+| `destroyIndex(cwd?)` | Explicitly remove managed local index storage. |
 
-Core exports named option and result types for every public signature, including `RagmirClientOptions`, `OperationOptions`, `RagmirErrorCode`, `IngestOptions`, `IngestResult`, `IngestionProgress`, `IngestionFileStage`, `IngestionRunMode`, `IngestionRunStatus`, `SearchOptions`, `EnableSemanticEmbeddingsResult`, `PullEmbeddingModelResult`, and `RedactionCount`.
+The options and result types are exported, including `Config`, `IngestOptions`, `IngestResult`,
+`SearchOptions`, `SearchResult`, `EvidenceVersion`, `ExpandedCitation`, `AuditReport`, `DoctorReport`, and
+`UpgradeInspection` / `UpgradeResult`. See the published declarations for the complete surface.
 
-`syncTeamKnowledge({ cwd })` fetches the current upstream, applies only a safe fast-forward, and
-refreshes the local index. Options expose check-only, no-pull, no-fetch, strict, timeout, and
-progress behavior. The report separates Git and index state so automation can explain one safe next
-action without rewriting branch history or discarding the last valid index.
+Ingestion commits bounded progress and resumes compatible interrupted runs. The default
+`incrementalFailurePolicy: "preserve-last-good"` reports failed changed files as stale while keeping
+their previous rows. `remove-stale` is an explicit alternative. Source deletion removes its rows.
+Rebuild activation validates counts, checksums, and duplicate IDs before replacing the manifest.
 
-`createTeamSnapshot` and its file helpers expose the advanced metadata-only team workflow.
-`TeamSnapshot.ready` describes operational index readiness. `TeamComparison.securityAdvisories`
-reports local and peer privacy-warning counts separately, so advisory-only differences do not
-prevent `status: "synchronized"`. `compareTeamSnapshots` accepts existing v2.19 snapshots and
-derives their operational state from stored corpus and health fields without a schema migration.
+`collectMetrics: true` adds local phase timings, throughput, bounded failure counters, and OCR cache
+metrics. The `ragmir:ingestion` diagnostics channel publishes the same metadata when subscribed;
+it excludes paths, source text, and queries. No telemetry is transmitted.
 
-`inspectUpgrade` previews compatibility; `upgradeProject` refreshes helpers and safely ingests or
-rebuilds before the new runtime accepts retrieval. A long-running host can keep its already loaded
-runtime serving until the result reports `status: "current"` and `ready: true`. The result keeps
-independent privacy follow-ups in `privacyCompliant` and `advisories`.
+## Cancellation and concurrency
 
-## Local Chat
+Operations accepting `OperationOptions` support `signal` and `timeoutMs`. The library returns
+values or throws errors; it does not write to stdout/stderr. Use `isRagmirError(error)` to inspect
+structured codes such as `TIMEOUT`, `OVERLOADED`, `INDEX_BUSY`, `INDEX_UNAVAILABLE`, and `CLIENT_CLOSED`.
 
-```ts
-import { generateChatAnswer, type ChatSource } from "@jcode.labs/ragmir-chat"
+Per-project process-local queues bound search, embeddings, and ingestion. A private writer lock
+serializes index writers across local OS processes. Readers keep generation leases through their
+operation; neither lock nor leases provide distributed coordination across machines.
 
-const sources: ChatSource[] = [
-  {
-    relativePath: "docs/rollout.md",
-    chunkIndex: 0,
-    text: "The rollout moved from Friday to Monday after the review.",
-  },
-]
+## Semantic embeddings and OCR
 
-const result = await generateChatAnswer({
-  question: "What changed?",
-  profile: "lite",
-  sources,
-})
-```
+`local-hash` requires no model runtime. Install optional `@huggingface/transformers` before selecting
+`transformers`. `pullEmbeddingModel(config)` explicitly preloads the configured model;
+`enableSemanticEmbeddings(cwd?)` persists the semantic configuration. Provider, model revision,
+artifact digest, extraction, and chunking changes require a compatible rebuild.
 
-Use `setupChatModel` once, then `generateChatAnswer` for normal generation. `doctor` and `modelCacheExists` verify local readiness. Advanced exports cover custom runtimes, the line-delimited JSON server, model verification, prompt construction, and citation validation. Normal generation never enables remote model resolution.
+`inspectPdfOcr`, `configurePdfOcr`, `extractPdfPage`, and `extractPdfPages` expose the local OCR
+onboarding and extraction workflow. PDF OCR runs only for blank extracted pages. External commands
+use argument arrays without a shell, bounded output, timeouts, and the operator's permissions.
+See [configuration](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/configuration.md) for command contracts and caching.
 
-## TTS
+`disposeTransformersModel` and `disposeTransformersCache` support explicit runtime cleanup.
+Client ownership normally manages this lifecycle; active inference leases finish before disposal.
 
-```ts
-import { renderSpeech } from "@jcode.labs/ragmir-tts"
+## MCP host
 
-await renderSpeech({
-  cwd: process.cwd(),
-  text: "Non-sensitive model preload text.",
-  outputPath: "/tmp/ragmir-tts-preload.wav",
-  engine: "transformers",
-  language: "en",
-  allowRemoteModels: true,
-})
+`createMcpServer(cwd?)` returns a server handle. `connectMcpServer(transport, cwd?)` connects it to an
+SDK transport and returns the handle for shutdown. `serveMcp(cwd?)` runs the stdio transport.
+Close the server when the host stops; it closes its lazy client too.
 
-const result = await renderSpeech({
-  cwd: process.cwd(),
-  textFile: ".ragmir/reports/release-brief.md",
-  outputPath: ".ragmir/audio/release-brief.wav",
-  engine: "transformers",
-  language: "en",
-  allowRemoteModels: false,
-})
-```
+The server exposes four tools: `ragmir_status`, `ragmir_search`, `ragmir_expand`, `ragmir_audit`,
+and two resources: `ragmir://context`, `ragmir://sources`. Search defaults to three compact results.
+Search, expansion, and audit accept `maxBytes`, capped by configuration and the 1 MiB server limit.
+`ragmir_expand` accepts `expectedEvidenceId` from a previous `ragmir_search` result for the same
+checked expansion used by the TypeScript API.
+`_meta["ragmir/output"]` reports compaction and truncation. Typed summaries preserve identifiers
+and required scalar values when a complete payload does not fit.
 
-`renderSpeech` renders caller-supplied text. It does not retrieve evidence or create a summary. The
-first call explicitly prepares the model with non-sensitive text. Later calls can keep
-`allowRemoteModels: false` for confidential content. Rendering accepts an `AbortSignal`; Edge
-rendering also accepts `edgeTimeoutMs` and defaults to `DEFAULT_EDGE_TTS_TIMEOUT_MS`. `doctor`,
-`isTtsLanguage`, `mmsModelForLanguage`, `edgeVoiceForLanguage`, and `modelCacheExists` support
-runtime inspection and custom integrations.
-
-The complete list of runtime exports, constants, option types, and result types is versioned in the [canonical API reference](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/api-reference.md).
+A custom network-facing host owns authentication, authorization, transport security, and rate
+limits. Ragmir has no built-in HTTP listener. The [integration guide](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/agent-integration.md)
+shows how to pass retrieved evidence to a local model without adding a chat runtime to Ragmir.

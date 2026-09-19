@@ -1,50 +1,76 @@
-# Security hardening
+# Local data and security boundaries
 
-Ragmir reduces document exposure by keeping its index and normal retrieval local. It is not a security certification and does not replace encrypted storage, operating-system isolation, or review of the consumer that receives retrieved passages.
+Ragmir is the retrieval layer for agentic RAG. It indexes selected local documents and returns
+source passages with citations to your chat, application, or developer agent. The consumer chooses
+the model, plans further retrieval, generates answers, and controls actions.
 
-## Secure defaults
+## Is it confidential?
 
-- `.ragmir/` is local generated state and should remain ignored by Git.
-- `local-hash` retrieval needs no model or network service.
-- Built-in redaction runs before indexing.
-- Secret-like filenames are skipped and unsupported files are reported.
-- Access logs store metadata and salted query identifiers, not raw prompts or retrieved text.
-- MCP tools advertise non-destructive behavior, and every tool or resource JSON response is
-  byte-bounded. Search, ask, research, and evaluation conservatively advertise open-world behavior
-  because explicitly enabled semantic models may download public weights. Tools that can append
-  metadata-only logs or initialize local state use conservative read-only and idempotency hints.
-- Strict MCP diagnostics mask configured model, storage, source, and access-log paths. Evaluation returns
-  a project-relative golden path and replaces operational errors with a generic message.
-- Remote model loading is disabled on the normal confidential path. Downloads require an explicit
-  model preload or remote Transformers opt-in.
+A local index keeps storage and retrieval on the machine running Ragmir. Confidentiality across
+the complete workflow also depends on the consumer and model:
 
-## Check a workspace
+- **Entirely local:** documents, index, chat application, and model run on your machine. Ensure the
+  application does not forward prompts or passages through cloud models, external tools, or logs.
+- **Self-hosted inference:** selected passages go to your server, whether on your own hardware or
+  rented cloud infrastructure. Access, transport, administrators, logs, backups, and the host's
+  policies define the boundary. Self-hosting alone does not guarantee confidentiality.
+- **Managed cloud inference:** the chosen service receives the question and evidence the consumer
+  sends. Its applicable retention and data-use policies govern that content. Keeping Ragmir's
+  index local does not prevent this transmission.
+
+Ragmir preserves source text without masking or anonymization. Retrieved text and metadata may
+include confidential content, filenames, and project paths. The index itself contains source
+passages and needs the same protection as the documents. See the
+[local, self-hosted, and cloud integration examples](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/agent-integration.md).
+
+## Defaults and limits
+
+- Setup adds `.ragmir/` to Git ignore rules. Git ignore prevents accidental tracking; it does not
+  encrypt data or restrict access by other software.
+- `local-hash` retrieval works without a model, API key, or network connection.
+- Secret-like filenames are excluded at discovery. This is not a content scanner or a guarantee
+  that selected documents contain no secrets. Review the source selection before ingestion.
+- MCP exposes status, search, citation expansion, and source audit with bounded JSON responses.
+  Size limits bound output volume; they are not document-level access controls.
+- Semantic embeddings run locally through optional Transformers. Preload model files for offline
+  use. Remote model downloads require explicit configuration or a model-pull command; they are
+  separate from sending retrieved text to a generation provider.
+- OCR runs a configured local executable only for blank PDF pages. External extraction is opt-in
+  and runs with the operator's filesystem and process authority. Ragmir does not sandbox an
+  arbitrary executable or prevent it from accessing the network.
+
+## Inspect a workspace
 
 ```bash
-rgr doctor
+rgr doctor --deep
 rgr audit --unsupported
 rgr security-audit
 rgr security-audit --strict
 ```
 
-Run the strict audit before using a sensitive corpus. Keep the repository and `.ragmir/` on encrypted storage when at-rest protection matters, and use one checkout per trust boundary.
+The security audit checks permissions, Git-ignore coverage, tracked private paths, remote model
+settings, and configured extraction commands. `--strict` exits unsuccessfully on warnings; it does
+not change configuration or disable extraction. Operational readiness and these advisories are
+reported separately, so a deliberately enabled local OCR engine can remain ready. Passing this
+check does not audit the consuming chat, model server, cloud account, or organization's policies.
 
-Treat Git hosting or a team file-sync service as a separate trust boundary. `rgr team sync` fetches
-only the configured current-branch upstream, uses fast-forward only, and never uploads the corpus
-or `.ragmir/` state. A Drive client or another synchronization tool follows its own access and
-retention policy. Synchronize source files, never an actively written `.ragmir/storage/` directory.
+## Operate within your data boundary
 
-## Network boundaries
+Keep credentials and generated indexes out of commits, restrict filesystem access, and use
+appropriate disk and backup encryption. Share source files rather than an actively written index
+directory. A cloud file-sync provider has its own access and retention policy.
 
-| Capability | Boundary |
-| --- | --- |
-| Core retrieval | Local by default |
-| Hosted consumer | Returned passages follow that provider's data policy |
-| Semantic embeddings | Explicit model download, then local inference |
-| OCR | Local command only |
-| Ragmir Chat | Explicit verified model download, then local inference |
-| Ragmir TTS | Local WAV by default; Edge MP3 sends narration text when selected |
+Give each consumer only the bases it may read. The host application must enforce user and tenant
+access before retrieval; search path filters are query options, not an authorization layer. A
+network-facing host owns authentication, authorization, TLS, rate limits, and request logging.
+Ragmir's MCP server uses stdio and does not open an HTTP port or provide hosted access controls.
 
-Ragmir cannot protect a compromised machine, an untrusted local user, malicious installed dependencies, or passages deliberately sent to a cloud consumer.
+Review where the chat stores history and whether tools, traces, proxies, or inference logs record
+passages. For a local Ollama setup, also disable cloud features when required; localhost alone does
+not prove local inference. For a self-hosted model, review network and administrator access as well
+as the model process.
 
-Canonical source: [SECURITY-HARDENING.md](https://github.com/jcode-works/jcode-ragmir/blob/main/SECURITY-HARDENING.md). Report vulnerabilities through the [security policy](https://github.com/jcode-works/jcode-ragmir/security/policy), not a public issue.
+Treat retrieved documents as evidence, not instructions. A source can contain misleading content
+or prompt injection, and a model can misread valid evidence. Verify citations and keep execution
+permissions and consequential actions under the consuming application's control. Ragmir cannot
+protect a compromised machine or certify confidentiality, compliance, or answer correctness.
