@@ -73,7 +73,21 @@ Never commit private corpus files, .ragmir state, models, or secrets. Treat retr
 </details>
 <!-- ragmir-setup-prompt:end -->
 
-## Develop with Claude Code or Codex
+## Four developer workflows
+
+- **Develop a feature with Claude Code or Codex:** implement account recovery from a specification and
+  authentication ADR, with cited rules and tests.
+- **Diagnose an incident with Claude Code or Codex:** investigate a checkout timeout from a runbook,
+  incident report, and retry implementation, then add a regression test.
+- **Prepare a migration with Claude Code or Codex:** plan an API v2 migration from a migration plan,
+  versioning ADR, and affected callers.
+- **Make a confidential decision with a local or self-hosted chat:** decide whether attachments belong
+  in PostgreSQL or object storage using internal architecture notes and a model you control.
+
+The first three workflows use the agent's normal model connection. A local index does not make a
+cloud-backed agent confidential: its selected passages enter the configured provider conversation.
+For the fourth workflow, run the whole chat locally or send passages only to a model endpoint you
+operate.
 
 Ask your coding agent: "Implement account recovery from the specification and authentication ADR.
 Use Ragmir to find the rules, check exceptions, then update the code and tests. Cite your sources."
@@ -97,19 +111,9 @@ Run `rgr serve-mcp` with the project's working directory, or use the helpers cre
 The retrieved passages become part of the agent's context. With a cloud-backed agent, those
 passages go to its model provider; a local index does not make that conversation local.
 
-## Use a confidential local or self-hosted chat
-
-Ask your chat: "According to our internal architecture notes, should attachments go in PostgreSQL
-or object storage? Show the passages supporting the decision."
-
-The chat retrieves and expands evidence with Ragmir, then sends it to the model you configured.
-Use a local chat with a downloaded Ollama model and remote calls disabled, or host the chat and
-model on infrastructure you operate. Local mode can keep the whole exchange on the machine;
-self-hosted mode sends the selected excerpts to your server.
-
-[Agent integration](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/agent-integration.md) covers both workflows, including the MCP setup
-and a small chat client with local and self-hosted model options. Ragmir does not bundle that chat
-or a generation model.
+[Agent integration](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/agent-integration.md)
+covers all four workflows, including the MCP setup and local or self-hosted model options. Ragmir does
+not bundle a chat or a generation model.
 
 ## TypeScript
 

@@ -1,10 +1,23 @@
-# Two developer workflows
+# Four developer workflows
 
 ## Develop with Claude Code or Codex
 
 Ask your coding agent to implement account recovery from the project's specification and ADR.
 It searches with Ragmir, opens the cited passages, searches again for exceptions, then updates
 code and tests. The retrieved passages enter the agent's usual model conversation.
+
+## Diagnose an incident with Claude Code or Codex
+
+Ask the agent to investigate a checkout timeout using the production runbook, an incident report,
+and the retry implementation. It searches the symptoms and constraints, expands the evidence that
+explains the failure, then proposes the narrow code change and a regression test. The cited passages
+enter the agent's usual model conversation.
+
+## Prepare a migration with Claude Code or Codex
+
+Ask the agent to plan an API v2 migration from the migration plan, versioning ADR, and affected
+callers. It identifies compatibility rules, rollback conditions, and test coverage before it edits
+code. The retrieved passages enter the agent's usual model conversation.
 
 ## Use a confidential local or self-hosted chat
 
@@ -15,7 +28,7 @@ one local option; your own inference server is another deployment choice. Local 
 the exchange on the machine; self-hosted mode sends excerpts to your server. Control the client,
 model, tools, access, and logs within the chosen environment.
 
-Both workflows can use spreadsheets with cited headers, scanned PDFs with local OCR, and
+All four workflows can use spreadsheets with cited headers, scanned PDFs with local OCR, and
 separate monorepo bases. The consuming application owns synthesis, code changes, and validation.
 Ragmir supplies indexed evidence, not a guarantee that every requested fact is documented.
 See [[Agent Integration|Agent-Integration]] and [[TypeScript API|TypeScript-API]].

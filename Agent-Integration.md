@@ -5,18 +5,27 @@ cited evidence. Your agent decides what to search, expands the useful passages, 
 more evidence is needed, then reasons, answers, or acts with its chosen model. Ragmir provides the
 CLI, TypeScript API, and MCP tools for that loop; it does not run an autonomous agent or a chatbot.
 
-## Two workflows
+## Four workflows
 
-**Develop with Claude Code or Codex.** Give the agent a task such as implementing account recovery
-from a Word specification and an authentication ADR. It searches the requirements, expands the
-relevant passages, searches again for exceptions, then updates code and tests. The source evidence
-travels through the agent's normal model connection. This is the usual agentic RAG workflow.
+**Develop a feature with Claude Code or Codex.** Give the agent a task such as implementing account
+recovery from a Word specification and an authentication ADR. It searches the requirements, expands
+the relevant passages, searches again for exceptions, then updates code and tests. The source evidence
+travels through the agent's normal model connection.
 
-**Make a decision with a confidential chat.** Ask whether internal architecture rules require
-attachments in PostgreSQL or object storage. A local or self-hosted chat retrieves the supporting
-passages with Ragmir and sends them to a model on your machine or your own inference server. The
-answer cites the rule so you can verify the decision. The client and model both stay within the
-environment you control; self-hosted inference still involves sending excerpts to your server.
+**Diagnose an incident with Claude Code or Codex.** Give the agent a checkout-timeout runbook, the
+incident report, and the retry code. It searches for the symptoms and constraints, expands the relevant
+passages, then proposes the narrow code change and a regression test. The source evidence travels
+through the agent's normal model connection.
+
+**Prepare a migration with Claude Code or Codex.** Give the agent an API migration plan, a versioning
+ADR, and the affected callers. It identifies compatibility rules, rollback conditions, and test coverage
+before it changes code. The source evidence travels through the agent's normal model connection.
+
+**Make a decision with a confidential chat.** Ask whether internal architecture rules require attachments
+in PostgreSQL or object storage. A local or self-hosted chat retrieves the supporting passages with
+Ragmir and sends them to a model on your machine or your own inference server. The answer cites the rule
+so you can verify the decision. The client and model both stay within the environment you control;
+self-hosted inference still involves sending excerpts to your server.
 
 ## Choose where inference runs
 
