@@ -2,6 +2,9 @@
 
 **The retrieval layer for agentic RAG, built for developers.**
 
+93% of real developer questions find the right file in the top 10, with a 40 ms median search
+on a 43,874-chunk monorepo ([benchmarks](https://github.com/jcode-works/jcode-ragmir#benchmarks)).
+
 Give your agent cited evidence from project code, specifications, and documents. Ragmir indexes the
 files you choose and retrieves precise passages through a TypeScript library, the `rgr` CLI, or
 MCP. Your agent decides what to search, expands useful citations, refines its questions, and
