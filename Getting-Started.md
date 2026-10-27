@@ -18,10 +18,14 @@ source text. Your chat or agent decides where passages go: a local model, your o
 cloud provider. See the [integration guide](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/agent-integration.md) for setup examples and the
 confidentiality boundary of each mode.
 
-Choose the workflow for your task:
+Choose one of four workflow examples:
 
-- **Claude Code or Codex:** "Implement account recovery from the specification and ADR. Use
-  Ragmir to retrieve the rules and exceptions, then update code and tests with cited sources."
+- **Build a feature with Claude Code or Codex:** "Implement account recovery from the specification
+  and ADR. Use Ragmir to retrieve rules and exceptions, then update code and tests with citations."
+- **Diagnose an incident with Claude Code or Codex:** "Investigate the checkout timeout from the
+  runbook, incident report, and retry code. Cite the evidence before fixing it and adding a test."
+- **Plan a migration with Claude Code or Codex:** "Prepare the API v2 migration from its plan and
+  versioning ADR. Find compatibility and rollback rules before changing callers and tests."
 - **Confidential chat, local or self-hosted:** "According to our internal architecture notes,
   should attachments go in PostgreSQL or object storage? Cite the passages supporting the choice."
   Connect the chat to Ragmir and to a model on your machine or infrastructure you operate.
@@ -46,7 +50,7 @@ Outcome: Ragmir installed with the repository's package manager; useful sources 
 2. Configure:
 - Install @jcode.labs/ragmir with the detected manager. Default to offline local-hash. Semantic retrieval additionally requires @huggingface/transformers and an explicitly approved model download; use rgr setup --semantic only after that approval.
 - Run rgr setup --no-ingest --agents <selected> with the detected manager. Keep project scope. Review an unmanaged same-name skill before using --force-agent-skills.
-- Select narrow relative source globs in .ragmir/config.json: guidance, docs/specs/ADRs, package READMEs, useful config, source, and tests. Scope nested bases separately and keep shared knowledge at the root.
+- Select narrow relative source globs in ragmir.config.json (committed) or .ragmir/config.json: guidance, docs/specs/ADRs, package READMEs, useful config, source, and tests. Set name and description so agents know which project the base serves. Scope nested bases separately and keep shared knowledge at the root.
 - Exclude .env*, credentials, keys, unapproved private data, dependencies, generated/build/cache/coverage/log folders, vendored files, and Ragmir storage/models. Review external folders before including them.
 - Ragmir preserves source text without masking. The consuming application controls where passages go. For confidential work, use a local or self-hosted model and control the client, access, transport, and logs.
 - Keep useful document formats. For scanned PDFs, inspect rgr ocr doctor and configure local OCR with rgr ocr setup only when needed and authorized.
@@ -54,11 +58,11 @@ Outcome: Ragmir installed with the repository's package manager; useful sources 
 3. Index and connect:
 - Run rgr preview --json and rgr audit --unsupported. Review source coverage, skipped files, duplicates, chunk structure, and citation coordinates; fix config before ingesting.
 - Run rgr ingest. For an incompatible old installation, run rgr upgrade, which backs up retired config and stages a replacement index. Never delete the active index first.
-- Connect the generated MCP helper or native retrieval skill for the selected agents. Verify the owning base with rgr bases --json or ragmir_status.
+- Connect the generated MCP helper or native retrieval skill for the selected agents, registered per project, never for every project. Verify the owning base with rgr bases --json or ragmir_status. Offer rgr hooks install to refresh the index after Git operations.
 - Use ragmir_search for compact citations, then ragmir_expand for one exact passage. The consuming agent handles reasoning and synthesis with its chosen model.
 
 4. Verify:
-- Run rgr doctor --deep, rgr audit --unsupported, and rgr security-audit.
+- Run rgr doctor --deep, rgr audit --unsupported, and rgr security-audit; fix reported source rules, MCP registration warnings, and index concentration.
 - Run representative searches with citations and --explain. Evaluate a small local golden suite for project questions with rgr evaluate; do not weaken gates to pass.
 - Report packages and downloads, selected sources/exclusions, changed files, readiness, citation examples, evaluation results, and any remaining actions.
 

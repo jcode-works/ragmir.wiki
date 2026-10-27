@@ -19,13 +19,14 @@ rgr search "release decision"
 | --- | --- |
 | `setup [--semantic]` | Initialize `.ragmir/`, agent helpers, and optionally preload embeddings. |
 | `init` | Create basic local configuration only. |
-| `doctor [--fix]` | Check setup, index freshness, and safe repairs. |
+| `doctor [--fix] [--deep]` | Check setup, live source freshness, agent registrations, and safe repairs. |
 | `preview` | Parse and chunk selected sources without writing the index. |
 | `ingest [--rebuild] [--batch-size N] [--incremental-failure-policy POLICY] [--metrics] [--json]` | Index configured sources through bounded windows with per-file durable progress; optionally return privacy-safe phase and throughput metrics. |
 | `search <query>` | Return ranked cited passages. |
-| `audit [--unsupported]` | Compare sources with the index and list skipped files. |
+| `audit [--unsupported]` | Compare sources with the index, list skipped files, and diagnose source rules and index concentration. |
+| `hooks install\|uninstall\|status` | Refresh the index in the background after commits, merges, checkouts, and rebases. |
 | `bases` | List root and nested monorepo bases and mark the active one. |
-| `status` | Show configuration, indexed chunk count, and the latest ingestion progress. |
+| `status` | Show the base name and scopes, configuration, live freshness, indexed chunk count, and the latest ingestion progress. |
 | `upgrade [--check]` | Inspect compatibility or safely rebuild and refresh managed helpers. |
 | `security-audit [--strict]` | Check local privacy and Git-ignore posture. |
 
@@ -39,8 +40,14 @@ rgr search "migration" --top-k 5 --context-radius 1
 rgr search "migration" --top-k 5 --max-chunks-per-document 2
 rgr search "migration" --include-path docs --exclude-path docs/archive
 rgr search "migration" --context-path "Guide > Migration" --explain
+rgr search "migration" --scope docs
 rgr search "migration" --exact-vector-search
 ```
+
+Text output marks a result whose file changed or disappeared after indexing
+(`source modified since indexing`) and a result with thin support (`weak evidence`). JSON results
+carry the same information as `sourceStatus` and `weakEvidence`. `--scope` applies a named scope
+from the config; `--include-path` accepts backslashes on every platform.
 
 `sources add` accepts paths, globs, and `!` exclusions. Search accepts `--top-k`,
 `--include-path`, `--exclude-path`, and repeatable `--context-path`. Search accepts
@@ -75,6 +82,26 @@ required facts, exceptions, and current decisions are actually present.
 It can populate the local OCR cache and returns extracted chunk text. `audit` reports min, mean,
 p50, p95, and max chunk sizes plus structural-context coverage.
 
+## Freshness
+
+`rgr doctor` compares the files on disk with the index by path, size, and modification time on every
+run (`cost=O(files)`), without reading file contents. It reports files missing from the index and
+files changed or removed since indexing, and `coverageComplete` stays false until a refresh. A file
+that was only touched (same content, newer time) and was already re-fingerprinted counts as fresh.
+`rgr doctor --deep` and `rgr audit` compare checksums instead (`O(corpus)`).
+
+```bash
+rgr hooks install     # post-commit, post-merge, post-checkout, post-rewrite
+rgr hooks status
+rgr hooks uninstall
+```
+
+Each hook gets one marked block that runs `node .ragmir/run.cjs ingest` in the background from the
+knowledge base folder; existing hook content is kept, and a final `exit` stays last. Incremental
+ingestion only re-embeds changed files. `hooks install` resolves `core.hooksPath` and linked
+worktrees, and refuses a hooks folder tracked in the working tree (for example `.husky/`) unless
+`--force` is given. Hooks need Git; on Windows they run in Git's bundled shell.
+
 ## Safe upgrades
 
 ```bash
@@ -94,7 +121,9 @@ embedding, chunking, extraction, and index-policy changes use the staged-generat
 never deletes the active index first, and only a replacement that passes row-count, checksum, and
 duplicate-ID validation activates. Failed or interrupted rebuilds never activate a partial table
 and can resume. Older configs that omit newer optional fields receive current safe defaults.
-`rgr doctor --fix` repairs setup and index state for current configurations. Use `rgr upgrade`
+`rgr doctor --fix` repairs setup and index state for current configurations, keeps the agent
+integrations already installed in the project, and restores owner-only permissions on Ragmir-owned
+paths under `.ragmir/`. Use `rgr upgrade`
 to migrate retired configuration fields. A long-running host can keep its already loaded
 runtime on the previous generation, then restart or cut over after the upgrade reports
 `status=current` and `ready=true`. Address any advisory with `rgr security-audit` or
@@ -153,7 +182,8 @@ Repairing the source replaces those rows once; deleting the source removes them.
 `--incremental-failure-policy preserve-last-good`. Select `remove-stale` explicitly when a failed
 changed file must have no searchable rows.
 
-`rgr status --json` reads only compact manifest and durable progress metadata. It exposes readiness,
+`rgr status --json` reads only compact manifest and durable progress metadata. It exposes readiness
+(security advisories are reported by `rgr security-audit` and do not change it),
 `corpusFingerprint`, manifest freshness, persisted source-health and maintenance counts, plus the run
 ID, mode, status, resume flag, last activity, batch size, chunk count, and file counts for `pending`,
 `parsed`, `embedded`, `indexed`, and `error` states. The fingerprint is a deterministic SHA-256 over
@@ -168,6 +198,9 @@ successful ingestion. Run `rgr doctor --deep` when current filesystem coverage, 
 ignore behavior, executable probes, or compatible quality evidence must be verified live. Deep
 doctor and `rgr audit` label their O(corpus) cost in text and JSON output. A missing or invalid
 manifest always yields `ready=false`, including legacy tables that predate manifest activation.
+`readiness.lexicalIndexCurrent` is `false` for an index built under an older keyword policy, such as
+one without accent-folded terms or path and identifier terms. Search keeps using that index; the
+next `rgr ingest` or `rgr upgrade` stages and validates a rebuild before activating it.
 
 `rgr ingest --rebuild` writes batches into an isolated LanceDB generation. The existing index stays
 active until the new table and manifest pass row-count, checksum, and duplicate-ID validation. The
@@ -175,11 +208,13 @@ final atomic manifest replacement activates the generation. Re-run the command a
 to resume the staged generation. Older generated tables remain available for searches that already
 opened them; `rgr destroy-index` removes all generated index storage.
 
-Ragmir checks LanceDB maintenance after every completed ingestion. It refreshes an absent or
-incomplete `searchText_idx` before activation. To avoid unnecessary native rewrites and preserve a
-newly validated index, automatic compaction starts only at 100,000 chunks, then after 20 mutation
-batches or when at least eight fragments are 25% small fragments. Optional maintenance failures
-return a warning while the validated table remains readable. It keeps exhaustive vector search below
+Ragmir checks LanceDB maintenance after every completed ingestion, before validating and
+activating the table. It refreshes an absent or incomplete `searchText_idx`. Each committed file
+adds a small LanceDB fragment, so maintenance compacts any table with at least 64 fragments when at
+least 25% of them are small. Compacting per-file fragments made search two to three times faster on
+repositories of 2,407 and 21,546 chunks. From 100,000 chunks, compaction also runs after 20 mutation batches or when at
+least eight fragments are 25% small fragments. Optional maintenance failures return a warning while
+the validated table remains readable. It keeps exhaustive vector search below
 100,000 rows,
 maintains IVF-PQ at and above that crossover, and creates a `relativePath` BTree from 10,000 rows.
 M uses 32 probes with refinement 10. L searches every partition with refinement 100 because lower
@@ -190,6 +225,10 @@ can inspect or force the same process:
 rgr storage optimize --dry-run --json
 rgr storage optimize --json
 ```
+
+If LanceDB hits its positional FTS list-offset decoder error during compaction, maintenance
+rebuilds the FTS index without positions, retries compaction, then restores the positional index.
+The row count and cited search remain available. Other compaction errors still return a warning.
 
 The dry run acquires the local writer lock for a consistent report but creates no LanceDB version.
 The JSON report includes table version, pending mutation count, fragment health, FTS/vector/scalar
@@ -239,6 +278,7 @@ rgr evaluate --golden .ragmir/golden.json --fail-under 0.8
 rgr storage optimize --dry-run --json
 rgr storage generations --json
 rgr storage gc --dry-run --json
+rgr storage gc --orphans
 rgr destroy-index --yes
 ```
 
@@ -258,6 +298,19 @@ rgr destroy-index --yes
 - `limits`, `storage optimize`,
   `storage generations`, `storage gc`, and `destroy-index` expose the other local maintenance
   operations.
+- `storage gc` reports the allocated size on disk (`storageDiskBytes`, per-generation `diskBytes`),
+  which includes LanceDB's old versions and index files. It lists orphans under `.ragmir/`: models
+  other than the configured embedding model (including chat models of retired Ragmir packages),
+  copies such as `storage-test/`, and outputs of removed commands. `--orphans` deletes them;
+  without it nothing outside expired generations is touched. Ingestion also prunes table versions
+  once more than 100 pile up, so a frequently refreshed index no longer grows on disk.
+- `doctor` lists Ragmir MCP servers registered in Claude Code (`~/.claude.json`, `.mcp.json`) and
+  Codex (`~/.codex/config.toml`, `.codex/config.toml`). It warns when a server is registered for
+  every project (user scope), when Claude Code has not approved or has disabled the project server
+  from `.mcp.json`, and when retired Ragmir skills remain. `install-agent` removes the retired
+  skills that Ragmir installed and keeps edited copies.
+- Removed commands (`ask`, `research`, `chat`, `audio`) print their replacement instead of an
+  unknown-command error.
 - Add `--json` to machine-readable commands. Do not parse human-readable output in automation.
 
 ## Semantic retrieval and local OCR
@@ -267,11 +320,13 @@ pnpm add -D @huggingface/transformers
 rgr models pull --enable
 rgr ingest --rebuild
 rgr ocr doctor
-rgr ocr setup --language eng+fra
+rgr ocr setup --language eng+fra --images --legacy-word
 rgr ingest
 ```
 
 Semantic setup explicitly downloads model weights; ordinary retrieval keeps remote loading disabled.
 OCR runs only on PDF pages without extracted text, in bounded batches with a local cache.
+`--images` adds Tesseract OCR for photos and scanned images and `--legacy-word` adds local `.doc`
+extraction (textutil, antiword, catdoc, or LibreOffice).
 See [configuration](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/configuration.md) for local extractor contracts and [migration](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/migration.md)
 for removed commands and explicit old-config migration.
