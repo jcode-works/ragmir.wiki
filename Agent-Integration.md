@@ -48,7 +48,7 @@ provides retrieval; planning, chat history, generation, and actions remain in th
 The index stays on the machine running Ragmir. A local index does not make a remote conversation
 local: tool results can contain document text, citations, filenames, and project paths. Ragmir
 preserves source text without masking. Self-hosting alone is not a confidentiality guarantee.
-See [data and security boundaries](https://github.com/jcode-works/jcode-ragmir/blob/main/SECURITY-HARDENING.md) for the full boundary.
+See [data and security boundaries](../SECURITY-HARDENING.md) for the full boundary.
 
 ## Connect an agent through MCP
 
@@ -134,7 +134,8 @@ questions appears once. Within one MCP session, passages already returned come b
 Results flag two conditions. `sourceStatus: "modified"` or `"missing"` means the cited file changed
 after indexing; with `mcpAutoIngest: true`, the server then starts one background incremental
 ingest (at most once a minute). `weakEvidence: true` means the passage holds few of the question's
-distinctive words and has no strong semantic match.
+distinctive words and has no strong semantic match. An empty answer means the base holds no
+evidence for the question: say so instead of answering from the nearest passages.
 
 The tools accept common argument spellings (`top_k`, `radius`, `max_bytes`, `paths`, `q`) and
 clamp out-of-range numbers instead of failing; the response notes each adjustment and lists ignored
