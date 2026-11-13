@@ -3,6 +3,7 @@
 - [[Home]]
 - [[Getting Started|Getting-Started]]
 - [[Agent Integration|Agent-Integration]]
+- [[Server Deployment|Server-Deployment]]
 - [[CLI Reference|CLI-Reference]]
 - [[TypeScript API|TypeScript-API]]
 - [[Configuration]]

@@ -1,6 +1,6 @@
 # Ragmir
 
-**The retrieval layer for agentic RAG, built for developers.**
+**The retrieval layer for agentic RAG, on a laptop or on your own servers.**
 
 94% of real developer questions find the right file in the top 10, with a 36 ms median search
 on a 30,171-chunk monorepo ([benchmarks](https://github.com/jcode-works/jcode-ragmir#benchmarks)).
@@ -15,6 +15,8 @@ generates an answer or implements a change with the model you choose.
   that detects changed indexed evidence.
 - **Reliable indexing:** incremental updates, resumable ingestion, and validated atomic rebuilds.
 - **A small default:** offline `local-hash` retrieval, with semantic embeddings installed separately.
+- **Your infrastructure:** run it on a VPS, an on-premise server, or a container without network
+  access; see [[Server Deployment|Server-Deployment]].
 
 Open source under [AGPL-3.0-only](https://github.com/jcode-works/jcode-ragmir/blob/main/LICENSE). JCode Works also offers a
 [commercial license](https://github.com/jcode-works/jcode-ragmir/blob/main/COMMERCIAL-LICENSE.md).
