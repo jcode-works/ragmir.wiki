@@ -17,6 +17,9 @@ generates an answer or implements a change with the model you choose.
 - **A small default:** offline `local-hash` retrieval, with semantic embeddings installed separately.
 - **Your infrastructure:** run it on a VPS, an on-premise server, or a container without network
   access; see [[Server Deployment|Server-Deployment]].
+- **Any stack:** Python agents built with LangChain, LlamaIndex, or the MCP SDK use the same server
+  ([[Python]]); the MCP Registry lists it as `io.github.jcode-works/ragmir`, and
+  `ghcr.io/jcode-works/ragmir` runs it without Node.js.
 
 Open source under [AGPL-3.0-only](https://github.com/jcode-works/jcode-ragmir/blob/main/LICENSE). JCode Works also offers a
 [commercial license](https://github.com/jcode-works/jcode-ragmir/blob/main/COMMERCIAL-LICENSE.md).
