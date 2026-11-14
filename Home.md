@@ -36,7 +36,7 @@ pnpm exec rgr ingest
 pnpm exec rgr search "authentication contract" --compact
 ```
 
-Use `--agents claude`, `kimi`, `opencode`, `cline`, or a comma-separated list for your tools.
+Use `--agents claude`, `codex`, `kimi`, `opencode`, `cline`, or a comma-separated list for your tools.
 Ragmir writes ignored local state under `.ragmir/`. The generated skill and MCP helpers let an agent
 find evidence, expand a citation, and iterate until it has enough context.
 
@@ -124,6 +124,11 @@ passages go to its model provider; a local index does not make that conversation
 covers all four workflows, including the MCP setup and local or self-hosted model options. Ragmir does
 not bundle a chat or a generation model.
 
+The same retrieval works on personal corpora: the research and past transcripts behind a YouTube
+script, a lifetime of paperwork such as bank statements and payslips, or a whole career history
+matched against job offers. Pair it with a local model such as Ollama to keep every passage on the
+machine.
+
 ## TypeScript
 
 ```ts
@@ -160,7 +165,7 @@ pnpm exec rgr setup --semantic
 pnpm exec rgr ingest
 ```
 
-Setup explicitly downloads and enables the configured embedding model. It may skip automatic
+Setup keeps the model the project already chose, or installs the one this machine suits. It may skip automatic
 ingestion when diagnostics report warnings, for example for configured OCR, so run `ingest` and
 check the reported readiness. Normal retrieval uses cached weights with remote loading disabled.
 Evaluate results on your own corpus.

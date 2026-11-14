@@ -13,11 +13,13 @@ and the retry implementation. It searches the symptoms and constraints, expands 
 explains the failure, then proposes the narrow code change and a regression test. The cited passages
 enter the agent's usual model conversation.
 
-## Prepare a migration with Claude Code or Codex
+## Ground an AI product in customer documents
 
-Ask the agent to plan an API v2 migration from the migration plan, versioning ADR, and affected
-callers. It identifies compatibility rules, rollback conditions, and test coverage before it edits
-code. The retrieved passages enter the agent's usual model conversation.
+A contract assistant built with TypeScript or LangChain.js indexes the customer's contracts and
+policies on their own server. `RagmirRetriever` returns the clause that answers a question with its
+page citation, such as `contracts/msa-acme-2026.pdf:p7#3`. When no passage matches, the retriever
+returns no documents, so the application answers that the documents do not cover the question
+instead of letting the model guess.
 
 ## Use a confidential local or self-hosted chat
 
