@@ -184,8 +184,11 @@ cache. Image OCR and legacy `.doc` extraction accept explicitly configured local
 ## Supported documents
 
 Text and code, Markdown, JSON/JSONL, YAML, CSV, HTML, PDF, DOCX, XLSX, PPTX, OpenDocument, EPUB,
-RTF, and configured custom text extensions. Transformed formats use native coordinates instead of
-invented source lines. Unsupported, sensitive, oversized, and empty-text files are reported.
+RTF, and configured custom text extensions. Charts in Word, PowerPoint, and Excel files are indexed
+with their title, axes, series, and values; Helm chart templates (`.tpl` and YAML with `{{ }}`
+actions) are indexed as text with line citations. Semantic retrieval runs a local model or, opt-in,
+any OpenAI-compatible embeddings endpoint such as Ollama or vLLM. Transformed formats use native
+coordinates instead of invented source lines. Unsupported, sensitive, oversized, and empty-text files are reported.
 
 ## Verify and maintain
 
