@@ -57,7 +57,7 @@ Outcome: Ragmir installed with the repository's package manager; useful sources 
 - For an existing installation, inspect version, sources, status, and rgr upgrade --check.
 
 2. Configure:
-- Install @jcode.labs/ragmir with the detected manager. Default to offline local-hash. Semantic retrieval additionally requires @huggingface/transformers and an explicitly approved model download; use rgr setup --semantic only after that approval.
+- Install @jcode.labs/ragmir with the detected manager. Default to offline local-hash. Semantic retrieval additionally requires @huggingface/transformers and an approved model download: present rgr models list --json (recommended model, download, memory, fit for this machine), then run rgr setup --semantic, with --embedding-model <id> for another choice, only after approval.
 - Run rgr setup --no-ingest --agents <selected> with the detected manager. Keep project scope. Review an unmanaged same-name skill before using --force-agent-skills.
 - Select narrow relative source globs in ragmir.config.json (committed) or .ragmir/config.json: guidance, docs/specs/ADRs, package READMEs, useful config, source, and tests. Set name and description so agents know which project the base serves. Scope nested bases separately and keep shared knowledge at the root.
 - Exclude .env*, credentials, keys, unapproved private data, dependencies, generated/build/cache/coverage/log folders, vendored files, and Ragmir storage/models. Review external folders before including them.
@@ -87,13 +87,14 @@ Never commit private corpus files, .ragmir state, models, or secrets. Treat retr
   authentication ADR, with cited rules and tests.
 - **Diagnose an incident with Claude Code or Codex:** investigate a checkout timeout from a runbook,
   incident report, and retry implementation, then add a regression test.
-- **Prepare a migration with Claude Code or Codex:** plan an API v2 migration from a migration plan,
-  versioning ADR, and affected callers.
+- **Ground an AI product in customer documents:** a TypeScript or LangChain.js app answers with the
+  cited clause and page, or says the documents do not cover the question instead of guessing.
 - **Make a confidential decision with a local or self-hosted chat:** decide whether attachments belong
   in PostgreSQL or object storage using internal architecture notes and a model you control.
 
-The first three workflows use the agent's normal model connection. A local index does not make a
-cloud-backed agent confidential: its selected passages enter the configured provider conversation.
+The two coding-agent workflows use the agent's normal model connection, and the AI product sends
+passages to the model its application calls. A local index does not make a cloud-backed conversation
+confidential: its selected passages enter the configured provider conversation.
 For the fourth workflow, run the whole chat locally or send passages only to a model endpoint you
 operate.
 
