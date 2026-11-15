@@ -189,17 +189,31 @@ cache. Image OCR and legacy `.doc` extraction accept explicitly configured local
 
 ## Supported documents
 
-Text and code, Markdown, JSON/JSONL, YAML, CSV, HTML, PDF, DOCX, XLSX, PPTX, OpenDocument, EPUB,
-RTF, Outlook `.msg`, and configured custom text extensions. Charts in Word, PowerPoint, and Excel
-files are indexed with their title, axes, series, and values; Helm chart templates (`.tpl` and YAML
-with `{{ }}` actions) are indexed as text with line citations. Data models and diagrams are indexed
-object by object and cited as `model.pdm:section=Table%20INVOICE#3`: PowerDesigner, ERwin, MySQL
-Workbench, Oracle Data Modeler, draw.io, Visio, BPMN, DMN, ArchiMate, UML XMI, Tableau, and OpenAPI
-or AsyncAPI operations. PL/SQL, Kotlin, Swift, Terraform, Protobuf, GraphQL, Prisma, DBML, PlantUML,
-TMDL, and other text formats keep line citations. See [[Supported Formats|Supported-Formats]] for
-every extension. Semantic retrieval runs a local model or, opt-in,
-any OpenAI-compatible embeddings endpoint such as Ollama or vLLM. Transformed formats use native
-coordinates instead of invented source lines. Unsupported, sensitive, oversized, and empty-text files are reported.
+More than 900 extensions and file names index with no extra install: PDF, Word, PowerPoint,
+Excel (macro-enabled files and templates included), OpenDocument, EPUB, HTML and saved web pages,
+code in over 250 languages, C++ modules, Perl modules, Gherkin and Robot Framework tests, Visual
+Studio, MSBuild, and WiX projects, Godot scenes, configuration, Apple property lists,
+translations, and build files such as `Dockerfile`, `Jenkinsfile`, `go.mod`, or `meson.build`.
+Images and legacy `.doc` files use optional local extractors.
+
+Exports are indexed object by object and cited as `model.pdm:section=Table%20INVOICE#3`:
+
+- **Design, whiteboards, and mind maps:** Figma `.fig` files and REST exports, Sketch,
+  Excalidraw, tldraw, Obsidian canvases, and XMind maps, by frame, artboard, page, group, or
+  sheet.
+- **Mail and notes:** `.eml`, `.emlx`, and Outlook `.msg` messages decoded with their attachment
+  names, `.mbox` mailboxes message by message, Evernote notes, and saved `.mhtml` pages.
+- **APIs:** OpenAPI and AsyncAPI operations, Postman and Insomnia requests, and HAR captures from
+  browser DevTools or proxies, with cookies, credentials, and secret header values left out.
+- **Models and diagrams:** PowerDesigner, ERwin, MySQL Workbench, Oracle Data Modeler, draw.io,
+  Visio, BPMN, DMN, ArchiMate, UML XMI, Tableau, and Power BI projects.
+- **Data and reports:** GeoJSON features, SARIF security findings, and Office charts with their
+  series and values.
+
+See [[Supported Formats|Supported-Formats]] for the full list. Semantic retrieval runs a
+local model or, opt-in, any OpenAI-compatible embeddings endpoint such as Ollama or vLLM.
+Transformed formats use native coordinates instead of invented source lines. Unsupported,
+sensitive, oversized, and empty-text files are reported.
 
 ## Verify and maintain
 
