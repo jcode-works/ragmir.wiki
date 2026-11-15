@@ -17,9 +17,11 @@ generates an answer or implements a change with the model you choose.
 - **A small default:** offline `local-hash` retrieval, with semantic embeddings installed separately.
 - **Your infrastructure:** run it on a VPS, an on-premise server, or a container without network
   access; see [[Server Deployment|Server-Deployment]].
-- **Any stack:** Python agents built with LangChain, LlamaIndex, or the MCP SDK use the same server
-  ([[Python]]); the MCP Registry lists it as `io.github.jcode-works/ragmir`, and
-  `ghcr.io/jcode-works/ragmir` runs it without Node.js.
+- **Any stack:** the `ragmir`, `langchain-ragmir`, and `llama-index-retrievers-ragmir` PyPI
+  packages bring the same index to Python, LangChain, LangGraph, and LlamaIndex ([[Python]]); the
+  MCP Registry lists the server as `io.github.jcode-works/ragmir`; `ghcr.io/jcode-works/ragmir`
+  runs it without Node.js, and its `:full` tag adds semantic retrieval and OCR ([[Docker]]);
+  `npx skills add jcode-works/jcode-ragmir` installs the agent skills.
 
 Open source under [AGPL-3.0-only](https://github.com/jcode-works/jcode-ragmir/blob/main/LICENSE). JCode Works also offers a
 [commercial license](https://github.com/jcode-works/jcode-ragmir/blob/main/COMMERCIAL-LICENSE.md).
@@ -110,7 +112,11 @@ flowchart LR
     Search --> Agent
 ```
 
-The four MCP tools are `ragmir_status`, `ragmir_search`, `ragmir_expand`, and `ragmir_audit`.
+The MCP server exposes `ragmir_search` (one question or up to five related ones in a shared budget,
+with folder or glob filters and named scopes), `ragmir_expand` (a citation with its neighbours,
+and the next window to read a document through), `ragmir_sources` (the indexed documents),
+`ragmir_status`, `ragmir_audit`, and `ragmir_ingest`, which refreshes the index after files change
+and writes nothing but Ragmir's private index. An `answer` prompt asks for a fully cited answer.
 MCP search returns at most three compact citations by default. The agent expands the most useful
 passage, searches again when evidence is missing, and uses the cited context to answer or act.
 Ragmir supplies retrieval; planning, chat history, generation, and actions remain in the consuming

@@ -134,7 +134,7 @@ follow-up instead of deleting a healthy index.
 ## Old configuration is rejected
 
 Run `rgr upgrade --check` then `rgr upgrade`. It backs up retired masking/profile/logging settings
-and stages the required index rebuild. Source text is now preserved. See [migration](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/migration.md).
+and stages the required index rebuild. Source text is now preserved. See [migration](Migration).
 
 ## A security audit warning remains
 

@@ -15,7 +15,7 @@ pnpm exec rgr doctor --deep
 Choose `claude`, `codex`, `kimi`, `opencode`, or `cline` with `--agents`; comma-separated lists work.
 Connect the helper in `.ragmir/agent-setup.md`. Keep generated state ignored. Ragmir preserves
 source text. Your chat or agent decides where passages go: a local model, your own server, or a
-cloud provider. See the [integration guide](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/agent-integration.md) for setup examples and the
+cloud provider. See the [integration guide](Agent-Integration) for setup examples and the
 confidentiality boundary of each mode.
 
 Choose one of four workflow examples:
@@ -33,6 +33,9 @@ Choose one of four workflow examples:
 
 For semantic retrieval, first install optional `@huggingface/transformers`, then explicitly preload
 with `rgr setup --semantic`. For scanned PDFs, run `rgr ocr doctor` then `rgr ocr setup` and ingest.
+
+To let your agent drive the setup, paste the prompt below, or install the `ragmir-setup` skill with
+`npx skills add jcode-works/jcode-ragmir --skill ragmir-setup` and ask the agent to set up Ragmir.
 
 <!-- ragmir-setup-prompt:start -->
 <details>
@@ -73,5 +76,5 @@ Never commit private corpus files, .ragmir state, models, or secrets. Treat retr
 </details>
 <!-- ragmir-setup-prompt:end -->
 
-See [configuration](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/configuration.md), [agent integration](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/agent-integration.md), and
-[migration](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/migration.md) for existing installations.
+See [configuration](Configuration), [agent integration](Agent-Integration), and
+[migration](Migration) for existing installations.
