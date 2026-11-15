@@ -184,9 +184,14 @@ cache. Image OCR and legacy `.doc` extraction accept explicitly configured local
 ## Supported documents
 
 Text and code, Markdown, JSON/JSONL, YAML, CSV, HTML, PDF, DOCX, XLSX, PPTX, OpenDocument, EPUB,
-RTF, and configured custom text extensions. Charts in Word, PowerPoint, and Excel files are indexed
-with their title, axes, series, and values; Helm chart templates (`.tpl` and YAML with `{{ }}`
-actions) are indexed as text with line citations. Semantic retrieval runs a local model or, opt-in,
+RTF, Outlook `.msg`, and configured custom text extensions. Charts in Word, PowerPoint, and Excel
+files are indexed with their title, axes, series, and values; Helm chart templates (`.tpl` and YAML
+with `{{ }}` actions) are indexed as text with line citations. Data models and diagrams are indexed
+object by object and cited as `model.pdm:section=Table%20INVOICE#3`: PowerDesigner, ERwin, MySQL
+Workbench, Oracle Data Modeler, draw.io, Visio, BPMN, DMN, ArchiMate, UML XMI, Tableau, and OpenAPI
+or AsyncAPI operations. PL/SQL, Kotlin, Swift, Terraform, Protobuf, GraphQL, Prisma, DBML, PlantUML,
+TMDL, and other text formats keep line citations. See [[Supported Formats|Supported-Formats]] for
+every extension. Semantic retrieval runs a local model or, opt-in,
 any OpenAI-compatible embeddings endpoint such as Ollama or vLLM. Transformed formats use native
 coordinates instead of invented source lines. Unsupported, sensitive, oversized, and empty-text files are reported.
 
@@ -225,6 +230,7 @@ authorization, and rate limits. Local index writer locks coordinate processes on
 - [CLI reference](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/cli-reference.md)
 - [TypeScript API](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/api-reference.md)
 - [Configuration and formats](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/configuration.md)
+- [Supported formats](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/supported-formats.md)
 - [Agentic and confidential chat workflows](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/agent-integration.md)
 - [Migration guide](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/migration.md)
 - [Troubleshooting](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/troubleshooting.md)

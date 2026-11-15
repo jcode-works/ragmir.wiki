@@ -8,6 +8,7 @@
 - [[CLI Reference|CLI-Reference]]
 - [[TypeScript API|TypeScript-API]]
 - [[Configuration]]
+- [[Supported Formats|Supported-Formats]]
 - [[Use Cases|Use-Cases]]
 - [[Migration]]
 - [[Troubleshooting]]
