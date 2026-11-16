@@ -369,7 +369,7 @@ When a case misses, `rgr search "<query>" --explain --top-k 10` shows each resul
 keyword ranks and matched terms, and `rgr preview --path <file> --json` shows how the expected file
 was chunked. Change one setting at a time (`sources`, `sourceWeights`, `maxChunksPerDocument`,
 `retrievalProfile`, chunking, or the embedding model), run `rgr ingest`, and compare the reports.
-The `ragmir-evaluate` [agent skill](https://github.com/jcode-works/jcode-ragmir/blob/main/skills/ragmir-evaluate/SKILL.md) walks an agent through the
+The `ragmir-evaluate` [agent skill](https://github.com/jcode-works/ragmir/blob/main/skills/ragmir-evaluate/SKILL.md) walks an agent through the
 same loop.
 
 ## Semantic retrieval and local OCR

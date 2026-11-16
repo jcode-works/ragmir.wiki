@@ -21,7 +21,7 @@ the complete workflow also depends on the consumer and model:
 Ragmir preserves source text without masking or anonymization. Retrieved text and metadata may
 include confidential content, filenames, and project paths. The index itself contains source
 passages and needs the same protection as the documents. See the
-[local, self-hosted, and cloud integration examples](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/agent-integration.md).
+[local, self-hosted, and cloud integration examples](https://github.com/jcode-works/ragmir/blob/main/docs/agent-integration.md).
 
 ## Defaults and limits
 

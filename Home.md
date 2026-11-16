@@ -3,7 +3,7 @@
 **The retrieval layer for agentic RAG, on a laptop or on your own servers.**
 
 94% of real developer questions find the right file in the top 10, with a 36 ms median search
-on a 30,171-chunk monorepo ([benchmarks](https://github.com/jcode-works/jcode-ragmir#benchmarks)).
+on a 30,171-chunk monorepo ([benchmarks](https://github.com/jcode-works/ragmir#benchmarks)).
 
 Give your agent cited evidence from project code, specifications, and documents. Ragmir indexes the
 files you choose and retrieves precise passages through a TypeScript library, the `rgr` CLI, or
@@ -21,10 +21,10 @@ generates an answer or implements a change with the model you choose.
   packages bring the same index to Python, LangChain, LangGraph, and LlamaIndex ([[Python]]); the
   MCP Registry lists the server as `io.github.jcode-works/ragmir`; `ghcr.io/jcode-works/ragmir`
   runs it without Node.js, and its `:full` tag adds semantic retrieval and OCR ([[Docker]]);
-  `npx skills add jcode-works/jcode-ragmir` installs the agent skills.
+  `npx skills add jcode-works/ragmir` installs the agent skills.
 
-Open source under [AGPL-3.0-only](https://github.com/jcode-works/jcode-ragmir/blob/main/LICENSE). JCode Works also offers a
-[commercial license](https://github.com/jcode-works/jcode-ragmir/blob/main/COMMERCIAL-LICENSE.md).
+Open source under [AGPL-3.0-only](https://github.com/jcode-works/ragmir/blob/main/LICENSE). JCode Works also offers a
+[commercial license](https://github.com/jcode-works/ragmir/blob/main/COMMERCIAL-LICENSE.md).
 
 ## First use
 
@@ -126,7 +126,7 @@ Run `rgr serve-mcp` with the project's working directory, or use the helpers cre
 The retrieved passages become part of the agent's context. With a cloud-backed agent, those
 passages go to its model provider; a local index does not make that conversation local.
 
-[Agent integration](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/agent-integration.md)
+[Agent integration](https://github.com/jcode-works/ragmir/blob/main/docs/agent-integration.md)
 covers all four workflows, including the MCP setup and local or self-hosted model options. Ragmir does
 not bundle a chat or a generation model.
 
@@ -158,7 +158,7 @@ try {
 ```
 
 Keep one client per project root in a long-running Node.js process. Top-level `ingest`, `search`,
-and `expandCitation` are available for one-shot scripts. See the [API reference](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/api-reference.md).
+and `expandCitation` are available for one-shot scripts. See the [API reference](https://github.com/jcode-works/ragmir/blob/main/docs/api-reference.md).
 
 ## Semantic retrieval and OCR
 
@@ -246,16 +246,16 @@ authorization, and rate limits. Local index writer locks coordinate processes on
 
 ## Documentation
 
-- [Quick start](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/quick-start.md)
-- [CLI reference](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/cli-reference.md)
-- [TypeScript API](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/api-reference.md)
-- [Configuration and formats](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/configuration.md)
-- [Supported formats](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/supported-formats.md)
-- [Agentic and confidential chat workflows](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/agent-integration.md)
-- [Migration guide](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/migration.md)
-- [Troubleshooting](https://github.com/jcode-works/jcode-ragmir/blob/main/docs/troubleshooting.md)
-- [Synthetic examples](https://github.com/jcode-works/jcode-ragmir/blob/main/packages/ragmir-core/examples/sovereign-rag-demo/README.md)
+- [Quick start](https://github.com/jcode-works/ragmir/blob/main/docs/quick-start.md)
+- [CLI reference](https://github.com/jcode-works/ragmir/blob/main/docs/cli-reference.md)
+- [TypeScript API](https://github.com/jcode-works/ragmir/blob/main/docs/api-reference.md)
+- [Configuration and formats](https://github.com/jcode-works/ragmir/blob/main/docs/configuration.md)
+- [Supported formats](https://github.com/jcode-works/ragmir/blob/main/docs/supported-formats.md)
+- [Agentic and confidential chat workflows](https://github.com/jcode-works/ragmir/blob/main/docs/agent-integration.md)
+- [Migration guide](https://github.com/jcode-works/ragmir/blob/main/docs/migration.md)
+- [Troubleshooting](https://github.com/jcode-works/ragmir/blob/main/docs/troubleshooting.md)
+- [Synthetic examples](https://github.com/jcode-works/ragmir/blob/main/packages/ragmir-core/examples/sovereign-rag-demo/README.md)
 
 The workspace contains the library in `packages/ragmir-core` and the static bilingual landing in
 `packages/ragmir-landing`. Development checks: `pnpm validate`; isolated package installation:
-`pnpm offline:smoke`. See [CONTRIBUTING](https://github.com/jcode-works/jcode-ragmir/blob/main/CONTRIBUTING.md) and [RELEASING](https://github.com/jcode-works/jcode-ragmir/blob/main/RELEASING.md).
+`pnpm offline:smoke`. See [CONTRIBUTING](https://github.com/jcode-works/ragmir/blob/main/CONTRIBUTING.md) and [RELEASING](https://github.com/jcode-works/ragmir/blob/main/RELEASING.md).
