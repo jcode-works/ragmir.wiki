@@ -21,7 +21,8 @@ generates an answer or implements a change with the model you choose.
   packages bring the same index to Python, LangChain, LangGraph, and LlamaIndex ([[Python]]); the
   MCP Registry lists the server as `io.github.jcode-works/ragmir`; `ghcr.io/jcode-works/ragmir`
   runs it without Node.js, and its `:full` tag adds semantic retrieval and OCR ([[Docker]]);
-  `npx skills add jcode-works/ragmir` installs the agent skills.
+  `npx skills add jcode-works/ragmir` installs the agent skills, including `ragmir-wiki` for a
+  cited Markdown knowledge base.
 
 Open source under [AGPL-3.0-only](https://github.com/jcode-works/ragmir/blob/main/LICENSE). JCode Works also offers a
 [commercial license](https://github.com/jcode-works/ragmir/blob/main/COMMERCIAL-LICENSE.md).
@@ -113,10 +114,15 @@ flowchart LR
 ```
 
 The MCP server exposes `ragmir_search` (one question or up to five related ones in a shared budget,
-with folder or glob filters and named scopes), `ragmir_expand` (a citation with its neighbours,
-and the next window to read a document through), `ragmir_sources` (the indexed documents),
-`ragmir_status`, `ragmir_audit`, and `ragmir_ingest`, which refreshes the index after files change
-and writes nothing but Ragmir's private index. An `answer` prompt asks for a fully cited answer.
+with folder or glob filters, named scopes, and the agent's own keyword, paraphrase, or
+likely-answer formulations fused into one ranking), `ragmir_expand` (a citation with its
+neighbours, the next window to read a document through, and a Markdown page's links and
+backlinks), `ragmir_sources` (the indexed documents with their page titles, one document's
+outline, or the files changed since a given time), `ragmir_status`, `ragmir_audit` (also a
+read-only audit of Markdown pages: broken links, missing pages, changed citations), and
+`ragmir_ingest`, which refreshes the index after files change and writes nothing but Ragmir's
+private index. Prompts ask for a fully cited `answer`, for compiling a source into cited pages
+(`compile-source`), and for fixing what the knowledge audit finds (`audit-knowledge`).
 MCP search returns at most three compact citations by default. The agent expands the most useful
 passage, searches again when evidence is missing, and uses the cited context to answer or act.
 Ragmir supplies retrieval; planning, chat history, generation, and actions remain in the consuming
