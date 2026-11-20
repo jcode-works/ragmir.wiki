@@ -1,6 +1,9 @@
 # Ragmir
 
-**The retrieval layer for agentic RAG, on a laptop or on your own servers.**
+**Agentic RAG. Your infrastructure. Exact citations.**
+
+The open-source retrieval layer for coding agents and the RAG systems you ship: any model, no GPU,
+no vector database to run.
 
 94% of real developer questions find the right file in the top 10, with a 36 ms median search
 on a 30,171-chunk monorepo ([benchmarks](https://github.com/jcode-works/ragmir#benchmarks)).
@@ -14,7 +17,13 @@ generates an answer or implements a change with the model you choose.
 - **Traceable evidence:** native citations, separately cited XLSX headers, and checked expansion
   that detects changed indexed evidence.
 - **Reliable indexing:** incremental updates, resumable ingestion, and validated atomic rebuilds.
-- **A small default:** offline `local-hash` retrieval, with semantic embeddings installed separately.
+- **A small default:** offline `local-hash` retrieval on the CPU, with no GPU, API key, or vector
+  database; semantic embeddings install separately, and the [system
+  requirements](https://github.com/jcode-works/ragmir#system-requirements) list what each model needs.
+- **Any model:** the index does not depend on the model that writes the answer, so you can move
+  between Claude, GPT, Gemini, Mistral, or a local model without re-indexing.
+- **Measured quality:** `rgr evaluate` scores retrieval on your own questions and fails CI when it
+  regresses.
 - **Your infrastructure:** run it on a VPS, an on-premise server, or a container without network
   access; see [[Server Deployment|Server-Deployment]].
 - **Any stack:** the `ragmir`, `langchain-ragmir`, and `llama-index-retrievers-ragmir` PyPI
@@ -23,6 +32,11 @@ generates an answer or implements a change with the model you choose.
   runs it without Node.js, and its `:full` tag adds semantic retrieval and OCR ([[Docker]]);
   `npx skills add jcode-works/ragmir` installs the agent skills, including `ragmir-wiki` for a
   cited Markdown knowledge base.
+
+Why not let Claude Code or Codex read the files? They can, on a few text files. On hundreds of PDFs,
+Office files, and scans, grep cannot search inside the documents and whole files fill the context;
+Ragmir indexes them once and returns a few cited passages, or nothing when the documents are silent
+([comparison](https://github.com/jcode-works/ragmir#why-not-let-claude-code-or-codex-read-the-files)).
 
 Open source under [AGPL-3.0-only](https://github.com/jcode-works/ragmir/blob/main/LICENSE). JCode Works also offers a
 [commercial license](https://github.com/jcode-works/ragmir/blob/main/COMMERCIAL-LICENSE.md).
