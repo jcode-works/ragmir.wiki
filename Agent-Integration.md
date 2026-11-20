@@ -107,7 +107,7 @@ release from npm against the project the agent has open.
 | Claude Code | `/plugin install ragmir --marketplace jcode-works/ragmir` |
 | OpenAI Codex | `codex plugin marketplace add jcode-works/ragmir`, then `codex plugin add ragmir@ragmir` |
 | Gemini CLI | `gemini extensions install https://github.com/jcode-works/ragmir` |
-| Qwen Code | `qwen extensions install jcode-works/ragmir` |
+| Qwen Code | `qwen extensions install jcode-works/ragmir:ragmir` |
 | Cursor | Cursor Marketplace once listed; until then, copy `plugins/ragmir` to `~/.cursor/plugins/local/ragmir` |
 
 Index each project once. In Claude Code, run `/ragmir:index`: Claude proposes the sources, asks
@@ -116,9 +116,9 @@ bundled `ragmir-index` skill, and Gemini CLI and Qwen Code follow `GEMINI.md`; o
 yourself from the project root:
 
 ```bash
-npx --yes @jcode.labs/ragmir@6.16.0 init
-npx --yes @jcode.labs/ragmir@6.16.0 sources add "docs/**/*.md" "specs/**/*.pdf" "src/**/*.ts"
-npx --yes @jcode.labs/ragmir@6.16.0 ingest
+npx --yes @jcode.labs/ragmir@6.17.0 init
+npx --yes @jcode.labs/ragmir@6.17.0 sources add "docs/**/*.md" "specs/**/*.pdf" "src/**/*.ts"
+npx --yes @jcode.labs/ragmir@6.17.0 ingest
 ```
 
 The Claude Code server receives the open project as `CLAUDE_PROJECT_DIR`; Codex, Gemini CLI, and
